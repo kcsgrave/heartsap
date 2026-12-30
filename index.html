@@ -2393,7 +2393,7 @@ function drawLand(g,w,h){if(!LAND_||LAND_.width!=Math.round(w)||LAND_.height!=Ma
  g.save();g.imageSmoothingEnabled=false;g.drawImage(LAND_,0,0,w,h);g.restore()}
 // ---------------- what's new since 1.0 (secrets stay hinted, not named) ----------------
 const WHATSNEW=[
- ['A whole new look',['Every hero, Sasori and the Hollow King have new art, with new attack, dodge, hurt and fall animations and effects.','All the maps are repainted.','A new title screen: the Heartsap tree, in its own valley.','Meet the two villains and they appear on the title screen.']],
+ ['A whole new look',['Every hero, Sasori and the Hollow King have new art, with new attack, dodge, hurt and fall animations and effects.','All the maps are repainted.','Falling trees, sticky sap and lantern fire are all newly drawn.','A new title screen: the Heartsap tree, in its own valley.','Meet the two villains and they appear on the title screen.']],
  ['A secret fifth fighter',['Someone new is waiting to be found. She has her own story, her own specials and an ultimate like no other.','If you stand still long enough with her, she dances.']],
  ['Deeper fighting',['Separate Light and Heavy attacks that chain into 8 combos. See Combos in the menu.','Each hero\u2019s Special is new, and only works facing its direction. The arrow on the button shows which way.','Block now raises a shield all around you.','The tutorial lets you try every hero\u2019s Special.']],
  ['New things to find',['Cheat codes, earned with achievements. Turn them on in Settings.','Character stories in the gallery, unlocked as you play.','Two-tone skins, including a new one for beating the Hollow King.','New achievements for meeting the villains.','Some say four songs can still be heard.']],
@@ -2404,6 +2404,97 @@ news=function(back){const d=sub();d.innerHTML='<h1>New Colors, New Combos</h1><p
  close();
  for(const[head,lines]of WHATSNEW){const q=document.createElement('div');q.className='info';q.style.textAlign='left';q.innerHTML='<b style="color:#ffc83d">'+head+'</b>'+lines.map(t=>'<span style="display:block;margin-top:7px">\u2022 '+t+'</span>').join('');d.append(q)}
  close();d.scrollTop=0};
+// ---------------- arena hazards, painted: a broken tree, sap, lantern fire ----------------
+let TREEFALL=null;
+function treeArt(){if(TREEFALL)return TREEFALL;const W_=156,H_=100,c=document.createElement('canvas');c.width=W_;c.height=H_;const g=c.getContext('2d'),im=g.createImageData(W_,H_),px=im.data;
+ const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+ const noise=(a,b)=>{const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v);return(hash(i,j)*(1-s)+hash(i+1,j)*s)*(1-t)+(hash(i,j+1)*(1-s)+hash(i+1,j+1)*s)*t};
+ const BARK=[[28,17,12],[47,30,20],[70,46,30],[95,65,42],[124,90,58],[156,120,80]],WOOD=[[122,78,42],[166,116,66],[202,155,96],[232,196,135],[247,222,170]];
+ const put=(X,Y,col)=>{if(X<0||Y<0||X>=W_||Y>=H_)return;const i=(Y*W_+X)*4;px[i]=col[0];px[i+1]=col[1];px[i+2]=col[2];px[i+3]=255};
+ const pick=(ramp,s,X,Y)=>ramp[Math.max(0,Math.min(ramp.length-1,Math.floor(s*ramp.length+(hash(X,Y)-.5)*.7)))];
+ // a round limb, lit from above; jag makes that end torn instead of rounded
+ const limb=(ax,ay,ar,bx,by,br,jagA,jagB,seed)=>{const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,R_=Math.max(ar,br)+6;
+  for(let Y=Math.floor(Math.min(ay,by)-R_);Y<=Math.max(ay,by)+R_;Y++)for(let X=Math.floor(Math.min(ax,bx)-R_);X<=Math.max(ax,bx)+R_;X++){
+   const a=(X-ax)*ux+(Y-ay)*uy,d=-(X-ax)*uy+(Y-ay)*ux,k=Math.max(0,Math.min(1,a/L)),r=ar+(br-ar)*k+(noise(a*.16,seed)-.5)*1.8,n=d/r;if(Math.abs(n)>1)continue;
+   const tear=v=>(noise(d*.55,seed+v)-.35)*9+(hash(Math.round(d),seed+v)-.5)*3,lo=jagA?tear(3):-Math.sqrt(1-n*n)*r*.5,hi=L+(jagB?tear(9):Math.sqrt(1-n*n)*r*.5);if(a<lo||a>hi)continue;
+   const z=Math.sqrt(1-n*n),nx=-uy*n,ny=ux*n,light=Math.max(0,-nx*.35-ny*.72+z*.55);
+   const ang=Math.asin(n),ridge=noise(a*.11+seed,ang*5.5),fine=noise(a*.45,ang*13+seed);let s=light*.82+(ridge-.5)*.55+(fine-.5)*.28+.06;
+   if(Math.abs(ridge-.5)<.045&&r>3)s-=.38;
+   let col=pick(BARK,s,X,Y);
+   if(ny<-.25&&noise(a*.09+seed*2,n*3)>.66)col=pick([[36,62,28],[55,92,34],[84,124,42],[122,158,58]],light*.9+(fine-.5)*.6,X,Y);
+   if((jagA&&a<lo+3.2)||(jagB&&a>hi-3.2))col=pick(WOOD,.35+light*.5+(noise(d*1.3,seed)-.5)*.8,X,Y);
+   put(X,Y,col)}};
+ // torn leaves first, behind the wood
+ const leaf=(X,Y,a,col,hi)=>{for(let i=-3;i<=3;i++){const w=2.1*(1-Math.abs(i)/3.6);for(let j=-w;j<=w;j+=.5)put(Math.round(X+Math.cos(a)*i-Math.sin(a)*j),Math.round(Y+Math.sin(a)*i+Math.cos(a)*j),j<0?hi:col)}};
+ const LEAF=[[[30,66,30],[52,96,36]],[[46,88,34],[86,134,44]],[[70,108,36],[124,162,52]],[[112,80,30],[164,122,42]]];
+ const clump=(cx,cy,n,r,seed)=>{for(let i=0;i<n;i++){const a=hash(i,seed)*6.28,d=Math.sqrt(hash(seed,i))*r,k=hash(i*3,seed)<.14?3:Math.floor(hash(i,seed*5)*3);leaf(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.7,hash(i*7,seed)*6.28,LEAF[k][0],LEAF[k][1])}};
+ clump(98,20,34,13,2);clump(140,30,26,11,5);clump(126,76,24,11,8);
+ limb(58,54,6,80,30,3.4,0,0,11);limb(80,30,3.4,97,19,1.4,0,0,12);limb(79,31,2,74,14,1.2,0,1,13);   // upper boughs
+ limb(92,55,5,112,72,3,0,0,14);limb(112,72,3,130,79,1.3,0,0,15);limb(110,71,1.8,108,86,1,0,1,16);
+ limb(40,54,5.4,33,30,3.6,0,1,17);                                                            // a snapped stub
+ limb(18,62,14.5,70,55,11.5,1,0,4);limb(68,55,11.5,118,47,7,0,1,6);                              // the trunk
+ limb(112,48,3.4,141,34,1.6,0,0,19);limb(114,49,2.4,133,57,1.2,0,1,20);
+ // splintered shards standing off the torn base
+ [[9,53,1,47,1.8],[7,61,0,59,2.2],[10,70,2,75,1.6],[15,75,8,82,1.3]].forEach(([ax,ay,bx,by,r],i)=>{for(let k=0;k<=12;k++){const u=k/12,X=ax+(bx-ax)*u,Y=ay+(by-ay)*u,w=r*(1-u);for(let j=-w;j<=w;j+=.5)put(Math.round(X),Math.round(Y+j),pick(WOOD,.75-j*.2-u*.15,Math.round(X),i))}});
+ // the torn end grain with its rings and cracks
+ for(let Y=47;Y<=77;Y++)for(let X=9;X<=26;X++){const ex=(X-17.5)/7,ey=(Y-62)/13,q=Math.hypot(ex,ey)+(noise(X*.5,Y*.5)-.5)*.22;if(q>1)continue;
+  let s=.66+Math.sin(q*17)*.17+(noise(X*.8,Y*.8)-.5)*.35-ex*.12;const th=Math.atan2(ey,ex);if([-2.2,.5,2.0].some(t=>Math.abs(th-t)<.07+.05*(1-q))&&q>.15)s=.02;if(q<.16)s=.05;put(X,Y,q>.86?pick(BARK,.45,X,Y):pick(WOOD,s,X,Y))}
+ // a long split down the trunk showing raw wood
+ for(let X=38;X<=88;X++){const m=57.5-(X-38)*.13+(noise(X*.19,31)-.5)*6,w=Math.max(0,3.2*Math.sin((X-38)/50*Math.PI)+(noise(X*.5,7)-.5)*2);
+  for(let j=Math.floor(-w-1);j<=Math.ceil(w+1);j++){const Y=Math.round(m+j);if(Math.abs(j)>w)put(X,Y,BARK[0]);else put(X,Y,pick(WOOD,.5-j*.13+(noise(X*.25,Y*1.6)-.5)*.6,X,Y))}}
+ // dark outline
+ const solid_=(X,Y)=>X>=0&&Y>=0&&X<W_&&Y<H_&&px[(Y*W_+X)*4+3]==255,edge=[];
+ for(let Y=0;Y<H_;Y++)for(let X=0;X<W_;X++)if(!solid_(X,Y)&&(solid_(X-1,Y)||solid_(X+1,Y)||solid_(X,Y-1)||solid_(X,Y+1)))edge.push([X,Y]);
+ edge.forEach(([X,Y])=>put(X,Y,[16,10,8]));g.putImageData(im,0,0);return TREEFALL=c}
+
+const FALLEN=[];let lastBranch=[];
+function shade(X,Y,rx,ry,a){const gr=x.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(5,10,4,'+a+')');gr.addColorStop(1,'rgba(5,10,4,0)');x.save();x.translate(X,Y);x.scale(rx,ry);x.fillStyle=gr;x.beginPath();x.arc(0,0,1,0,7);x.fill();x.restore()}
+function trunk(X,Y,ang,dir,alpha){x.save();x.globalAlpha=alpha;x.translate(X,Y);x.scale(dir,1);x.rotate(ang);x.imageSmoothingEnabled=false;x.drawImage(treeArt(),-86,-62,172,110);x.restore()}
+function chips(X,Y,n,seed,spread,up){for(let i=0;i<n;i++){const a=i*2.399+seed,d=spread*(.35+((i*7)%10)/14),px_=X+Math.cos(a)*d,py=Y+Math.sin(a)*d*.55-up*((i*3)%5)/5;
+ x.fillStyle=['#3a2416','#c99a5e','#6b4a2c','#4f7a2a'][i%4];x.save();x.translate(px_,py);x.rotate(a*2);x.fillRect(-4,-1.5,i%4==3?7:9,i%4==3?5:3);x.restore()}}
+function drawBranch(h){const k=Math.max(0,Math.min(1,h.t/h.max)),p_=1-k,dir=Math.round(h.x)%2?1:-1,fall_=p_*p_,y=h.y-k*240;
+ shade(h.x,h.y+8,h.r*(.5+.9*fall_),h.r*(.2+.3*fall_),.25+.4*fall_);
+ for(let i=0;i<10;i++){const u=(performance.now()/700+i/10)%1;x.fillStyle=i%3?'#7ab84a':'#b8863a';x.save();x.translate(h.x+Math.sin(i*2.1+u*5)*46,y-20-u*80);x.rotate(u*9+i);x.fillRect(-3,-2,6,3);x.restore()}
+ trunk(h.x,y-10,-1.25*k-.06,dir,Math.min(1,p_*4+.35))}
+// what is left lying there after it lands
+function drawFallen(){const n=performance.now();for(let i=FALLEN.length-1;i>=0;i--){const f=FALLEN[i],a=(n-f.at)/1000;if(a>1.8){FALLEN.splice(i,1);continue}
+ const fade=a<1.1?1:1-(a-1.1)/.7,pop=Math.min(1,a/.35),dir=Math.round(f.x)%2?1:-1;x.save();x.globalAlpha=fade;
+ x.strokeStyle='#2a1a0e';x.lineWidth=2;for(let j=0;j<7;j++){const g_=j*.9+f.x;x.beginPath();x.moveTo(f.x,f.y+6);x.lineTo(f.x+Math.cos(g_)*f.r*.6,f.y+6+Math.sin(g_)*f.r*.32);x.lineTo(f.x+Math.cos(g_+.18)*f.r*.95,f.y+6+Math.sin(g_+.18)*f.r*.52);x.stroke()}
+ shade(f.x,f.y+10,f.r*1.4,f.r*.45,.5*fade);x.restore();
+ trunk(f.x,f.y-10-Math.sin(Math.min(1,a/.22)*Math.PI)*9,-.05,dir,fade);
+ x.save();x.globalAlpha=fade;chips(f.x,f.y+8,26,f.y,f.r*(.6+pop),Math.sin(pop*Math.PI)*34);
+ if(a<.6){x.globalAlpha=(1-a/.6)*.55;x.fillStyle='#cdb892';for(let j=0;j<10;j++){const g_=j*.628;x.beginPath();x.arc(f.x+Math.cos(g_)*f.r*(.6+a*1.6),f.y+10+Math.sin(g_)*f.r*(.3+a*.7),7+a*18,0,7);x.fill()}}x.restore()}}
+function blob(X,Y,r,seed,wob=0){x.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,m=r*(1+.09*Math.sin(3*a+seed)+.06*Math.sin(5*a-seed*2)+.035*Math.sin(9*a+seed+wob));const X_=X+Math.cos(a)*m,Y_=Y+Math.sin(a)*m*.62;i?x.lineTo(X_,Y_):x.moveTo(X_,Y_)}x.closePath()}
+const oval=(X,Y,rx,ry,col)=>{x.fillStyle=col;x.beginPath();x.ellipse(X,Y,Math.max(0,rx),Math.max(0,ry),0,0,7);x.fill()};
+function drawSap(h){const n=performance.now()/1000,a=Math.min(1,h.t),grow=Math.min(1,(h.max-h.t)*3+.25),r=h.r*grow,s=h.x*.13;x.save();x.globalAlpha=a*.92;
+ blob(h.x,h.y+3,r*1.04,s);x.fillStyle='#3d1f06';x.fill();
+ const gr=x.createRadialGradient(h.x-r*.2,h.y-r*.15,r*.1,h.x,h.y,r);gr.addColorStop(0,'#ffd45c');gr.addColorStop(.45,'#e59a1c');gr.addColorStop(1,'#8a4a08');blob(h.x,h.y,r*.97,s,n);x.fillStyle=gr;x.fill();x.strokeStyle='#ffe39a';x.lineWidth=2;x.stroke();
+ for(let i=0;i<4;i++){const g_=i*1.7+s;oval(h.x+Math.cos(g_)*r*1.12,h.y+Math.sin(g_)*r*.7,4+i%2*3,3+i%2*2,'#b96f10')}
+ x.strokeStyle='#fff1bb';x.lineCap='round';x.lineWidth=3;x.beginPath();x.ellipse(h.x-r*.12,h.y-r*.06,r*.62,r*.34,0,3.5,4.6);x.stroke();x.lineWidth=2;x.beginPath();x.ellipse(h.x+r*.2,h.y+r*.1,r*.45,r*.22,0,.4,1.3);x.stroke();
+ for(let i=0;i<6;i++){const u=(n*.55+i*.37)%1,bx=h.x+Math.cos(i*2.4+s)*r*.6,by=h.y+Math.sin(i*3.1+s)*r*.34,br=2+u*6;
+  if(u<.86){oval(bx,by-u*2,br,br*.8,'#c97d10');x.strokeStyle='#ffe9a6';x.lineWidth=1.5;x.stroke();oval(bx-br*.35,by-u*2-br*.3,br*.25,br*.2,'#fff6d0')}else{x.strokeStyle='#ffe9a6';x.lineWidth=1.5;x.beginPath();x.ellipse(bx,by,br+(u-.86)*50,(br+(u-.86)*50)*.55,0,0,7);x.stroke()}}
+ x.restore()}
+function lantern(X,Y){x.save();x.translate(X,Y);x.rotate(.9);x.fillStyle='#160f24';x.fillRect(-11,-13,22,27);x.fillStyle='#7a4ab0';x.fillRect(-9,-11,18,23);x.fillStyle='#ffc86a';x.fillRect(-5,-7,10,14);x.fillStyle='#160f24';x.fillRect(-1,-11,2,23);x.fillRect(-13,-16,26,5);x.fillRect(-13,12,26,5);
+ x.strokeStyle='#160f24';x.lineWidth=2;x.beginPath();x.moveTo(3,-7);x.lineTo(-2,1);x.lineTo(4,9);x.stroke();x.restore()}
+function flame(X,Y,w,h_,lean,col){x.fillStyle=col;x.beginPath();x.moveTo(X-w,Y);x.bezierCurveTo(X-w*1.2,Y-h_*.45,X+lean*.3-w*.2,Y-h_*.55,X+lean,Y-h_);x.bezierCurveTo(X+lean*.4+w*.5,Y-h_*.55,X+w*1.2,Y-h_*.4,X+w,Y);x.quadraticCurveTo(X,Y+w*.7,X-w,Y);x.fill()}
+function drawFire(h){const n=performance.now()/1000,a=Math.min(1,h.t),warm=h.t>h.max-1,s=h.x*.17;x.save();
+ if(warm){x.globalAlpha=.75;blob(h.x,h.y,h.r*.8,s);x.fillStyle='#3a1a2e';x.fill();x.globalAlpha=.25+.2*Math.sin(n*18);blob(h.x,h.y,h.r,s);x.fillStyle='#ff5a1e';x.fill();
+  x.globalAlpha=1;x.setLineDash([8,8]);x.lineDashOffset=-n*30;x.strokeStyle='#ff3b30';x.lineWidth=3;x.beginPath();x.ellipse(h.x,h.y,h.r,h.r*.62,0,0,7);x.stroke();x.setLineDash([]);lantern(h.x+6,h.y-6);
+  for(let i=0;i<6;i++){const u=(n*2.2+i/6)%1;x.fillStyle='#ffd23d';x.fillRect(h.x+Math.cos(i*1.3+n)*u*34,h.y-6+Math.sin(i*2.7)*u*16-u*12,3,3)}x.restore();return}
+ x.globalAlpha=a*.9;blob(h.x,h.y,h.r,s);x.fillStyle='#1c0d08';x.fill();
+ const gr=x.createRadialGradient(h.x,h.y,4,h.x,h.y,h.r);gr.addColorStop(0,'rgba(255,190,60,.85)');gr.addColorStop(.55,'rgba(230,80,20,.55)');gr.addColorStop(1,'rgba(120,20,0,0)');blob(h.x,h.y,h.r*.95,s,n*3);x.fillStyle=gr;x.fill();
+ x.globalAlpha=a;x.strokeStyle='#ff7a22';x.lineWidth=2;x.beginPath();x.ellipse(h.x,h.y,h.r,h.r*.62,0,0,7);x.stroke();lantern(h.x+6,h.y-4);
+ const spots=[];for(let i=0;i<13;i++){const g_=i*2.399+s,d=Math.sqrt((i+.5)/13)*h.r*.86;spots.push([h.x+Math.cos(g_)*d,h.y+Math.sin(g_)*d*.62,i])}
+ spots.sort((p1,p2)=>p1[1]-p2[1]).forEach(([X,Y,i])=>{const fl=Math.sin(n*9+i*2.1)*.5+Math.sin(n*15+i)*.5,ht=(20+(i%4)*7)*(1+fl*.28)*a,w=7+(i%3)*2,lean=Math.sin(n*5+i*1.7)*6;
+  x.globalAlpha=a*.8;flame(X,Y,w,ht,lean,'#c92a12');flame(X,Y,w*.68,ht*.74,lean*.7,'#ff8a1e');flame(X,Y,w*.36,ht*.46,lean*.4,'#ffe27a')});
+ for(let i=0;i<12;i++){const u=(n*.8+i*.083)%1;x.globalAlpha=a*(1-u);x.fillStyle=i%3?'#ffb03a':'#fff0a0';x.fillRect(h.x+Math.sin(i*4.1+u*6)*h.r*.7,h.y-u*70,3,3)}
+ x.restore()}
+drawHz=function(){const now=AH.filter(h=>h.k=='branch');
+ lastBranch.forEach(h=>{if(h.t<=0&&!now.includes(h))FALLEN.push({x:h.x,y:h.y,r:h.r,at:performance.now()})});lastBranch=now;
+ AH.forEach(h=>{if(h.k=='sap')drawSap(h);else if(h.k=='fire')drawFire(h)});
+ drawFallen();
+ AH.forEach(h=>{if(h.k=='branch'){tele(h.x,h.y,h.r,1-h.t/h.max,false,h.t);drawBranch(h)}});
+ _dhz()};
 // a full reset also forgets the villains, Ari, villages and cheats
 function wipeRest(){vill=[0,0,0,0];quest=null;REC.metK=0;REC.metS=0;ARIS.got=0;ARIS.story=0;ARIS.step=0;delete ARIS.taught;ariSave();CHT.on={};CHT.all=0;chtSave();asel=false;const i=ACH.findIndex(a=>a[0]=='dancing');if(i>=0)ACH.splice(i,1);toasts.length=0}
 // ---------------- two-tone skins: a main colour for the armour and a second for the trim and shine ----------------

@@ -1,4 +1,4 @@
-const C='heartsap-e232057054';
+const C='heartsap-aa580dc929';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-512-m.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('heartsap-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
