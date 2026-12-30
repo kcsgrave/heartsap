@@ -1,0 +1,2 @@
+{"name":"Heartsap","short_name":"Heartsap","description":"A pixel-art bug action game.","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#152a1d","theme_color":"#152a1d",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512-m.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
