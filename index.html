@@ -186,7 +186,7 @@ function shopList(el,again){const h=document.createElement('p');h.textContent='A
 function pause(){run=false;joy=null;held=false;p.guard=false;const d=$('pick');d.style.display='block';d.innerHTML='';return d}
 function resume(){$('pick').style.display='none';run=true}
 function openShop(){const d=pause();shopList(d,openShop);const c=document.createElement('button');c.textContent='Back to the fight';c.onclick=resume;d.append(c);const g=document.createElement('button');g.textContent='Settings';g.onclick=()=>settings(openShop);d.append(g)}
-const PERKS=[['Vitality','+25 max health and a full heal',()=>{p.max+=25;p.hp=p.max}],['Sharp strikes','+15% damage',()=>p.bd=(p.bd||1)*1.15],['Swift legs','+10% speed',()=>p.bs=(p.bs||1)*1.1],['Focus','Special recharges 15% faster',()=>p.bc=(p.bc||1)*.85],['Quick feet','Dodge recharges 20% faster',()=>p.bq=(p.bq||1)*.8],['Life drain','Heal 6 more on each win',()=>p.ls=(p.ls||0)+6]];
+const PERKS=[['Vitality','+25 max health and a full heal',()=>{p.max+=25;p.hp=p.max}],['Sharp strikes','+15% damage',()=>p.bd=(p.bd||1)*1.15],['Swift legs','+10% speed',()=>p.bs=(p.bs||1)*1.1],['Focus','Special recharges 15% faster',()=>p.bc=(p.bc||1)*.85],['Quick feet','Dodge recharges 20% faster',()=>p.bq=(p.bq||1)*.8],['Life drain','Heal 6 more on each kill',()=>p.ls=(p.ls||0)+6]];
 function levelPick(){const d=pause();d.innerHTML='<h1>Level up!</h1><p>Choose one upgrade for this run.</p>';
  [...PERKS].sort(()=>Math.random()-.5).slice(0,3).forEach(k=>{const b=document.createElement('button');b.style.borderColor='#ffc83d';b.innerHTML='<b>'+k[0]+'</b>'+k[1];b.onclick=()=>{k[2]();p.pend--;resume()};d.append(b)})}
 // story: [title, briefing, enemy faction, enemies, boss strength]
@@ -235,11 +235,11 @@ function endTalk(){if(VN)clearInterval(VN.timer);VN=null;$('vn').style.display='
 $('vn').addEventListener('click',()=>{const v=VN;if(!v||v.choosing)return;if(v.n<v.lines[v.i].length)doneLine();else if(++v.i<v.lines.length)line();else endTalk()});
 function win(){if(test)return retry(testSas?'Sasori defeated!':'King defeated!');const[c]=chapter(),f=p.f;const again=replay!=null,pay=again?3:15;if(c==7){REC.ds=REC.ds||{};if(!noAmber())delete REC.ds[f];else if(!((story[f]||0)>=8))REC.ds[f]=1}story[f]=Math.max(story[f]||0,c+1);amber+=gain(pay);save();if(p.st.hurt<1&&!noAmber())REC.clean=1;saveRec();checkAch();if(c==7){pause();return ending(f)}
  card(c==7?'The End':'Chapter '+(c+1)+' complete',(c==7?ENDS[f]+' ':'')+'You earned '+pay+' amber.'+report(),again?'Chapter map':c==7?'Play it again':'Next chapter',()=>chapterMap(f))}
-const opt={screen:0,haz:1,shake:1,nums:1,big:0,left:0,sound:1,music:1,joy:1,tips:0,voice:1};try{Object.assign(opt,JSON.parse(localStorage.getItem('bugSet')))}catch(e){}
+const opt={screen:0,haz:1,shake:1,fancy:1,nums:1,big:0,left:0,sound:1,music:1,joy:1,tips:0,voice:1};try{Object.assign(opt,JSON.parse(localStorage.getItem('bugSet')))}catch(e){}
 if(!opt.jd){opt.joy=1;opt.jd=1;try{localStorage.setItem('bugSet',JSON.stringify(opt))}catch(e){}}
 function layout(){const j=$('js').style;j.display=opt.joy?'block':'none';j.left=opt.left?'auto':'12px';j.right=opt.left?'12px':'auto';joy=null;const s=opt.big?1.15:1;[['atk',16,20],['hv',104,20],['dg',16,108],['sp',104,108],['cc',16,196],['hl',16,196],['bk',104,196]].forEach(([id,a,b])=>{const st=$(id).style;st.width=st.height=78*s+'px';st.bottom=b*s+'px';st.left=opt.left?a*s+'px':'auto';st.right=opt.left?'auto':a*s+'px'})}
-const GAMEVER='1.3',NEWS=['The Hollow King\u2019s health bar now floats above his head.','Painted portraits appear when you use special and ultimate attacks.','Back up your progress and restore it, in Settings.','Some say four songs can still be heard.','Heroes rebalanced: the Beetle is much faster.','Amber is harder to earn.'];
-const SAVEKEYS=['bugDevBak','bugCheat','bugUp','bugBest','bugSet','bugRec','bugExtra','bugAri'];
+const GAMEVER='1.4',NEWS=['Training mode: free practice, a parry and dodge drill, combo trials and boss practice.','Specials and ultimates stun, slow, poison or burn. Enemies can do it to you too.','Level upgrades can be picked for you: Settings, then Level upgrades.','Leveling up gets harder the further you go.','Light and heavy attacks hit with a deeper sound.','New look for every map, with shaders, swaying trees and grasshoppers.','New fight effects, sounds, health bars and boss bars.','New menus and HUD for phone, controller and keyboard.','Ticks and fleas now attack in swarms.','Account level, challenges and a Deep Sea battle pass.','New rewards: mastery, an endless boss rush, art cards and the first manga volume.','The story so far has been repainted.','New special and ultimate animations.','Profile icons and usernames, 72 level-up upgrades, a new combo counter, and music that speeds up with your combo.','New skin screen and new credits.','Video settings: visual modes, including full pixelate, field of view and camera.','Control presets, and every button can be moved or hidden.','Retro Edition unlocks after all four stories.'];
+const SAVEKEYS=['hsTrain','hsAccount','bugDevBak','bugCheat','bugUp','bugBest','bugSet','bugRec','bugExtra','bugAri'];
 function news(back){const d=sub();d.innerHTML='<h1>What\u2019s new in '+GAMEVER+'</h1>'+NEWS.map(n=>'<p>\u2022 '+n+'</p>').join('');const b=document.createElement('button');b.textContent='Let\u2019s go';b.style.borderColor='#ffc83d';b.onclick=()=>{d.style.display='none';if(back)back()};d.append(b)}
 function maybeNews(){try{if(localStorage.getItem('bugSeen')==GAMEVER)return;const old=SAVEKEYS.some(k=>k!='bugSet'&&localStorage.getItem(k));localStorage.setItem('bugSeen',GAMEVER);if(old)news()}catch(e){}}
 function makeCode(){const o={game:'heartsap',v:1,data:{}};SAVEKEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o.data[k]=v});return 'HS1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
@@ -252,8 +252,8 @@ function backup(back){const d=sub();d.innerHTML='<h1>Save backup</h1><p>Copy you
  add('Back',()=>settings(back))}
 function settings(back){const d=$('pick');d.style.display='block';d.style.zIndex=20;d.innerHTML='<h1>Settings</h1>';
  const add=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.style.borderColor='#6b5c99';b.onclick=()=>fn(b);d.append(b)};
- [['joy','Movement','Joystick','Drag anywhere'],['tips','Dodge and parry text','On','Off'],['haz','Arena hazards','On','Off'],['shake','Screen shake','On','Off'],['nums','Damage numbers','On','Off'],['big','Button size','Large','Normal'],['left','Buttons on the','Left side','Right side']].forEach(([k,n,yes,no])=>add(n+': '+(opt[k]?yes:no),()=>{opt[k]=opt[k]?0:1;try{localStorage.setItem('bugSet',JSON.stringify(opt))}catch(e){}layout();settings(back)}));
- add('Reset all progress',b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to erase everything, including Ari';return}up=[0,0,0,0];amber=0;own=[0];skin=0;story=[0,0,0,0];wipeRest();save();resetX();Object.assign(REC,{wave:0,lv:0,kos:0,parry:0,combo:0,king:0,clean:0,intro:0,got:{},ds:{}});saveRec();devBakSet(null);try{localStorage.removeItem('bugBest')}catch(e){}b.textContent='Progress erased'});
+ [['joy','Movement','Joystick','Drag anywhere'],['tips','Dodge and parry text','On','Off'],['haz','Arena hazards','On','Off'],['shake','Screen shake','On','Off'],['fancy','Shaders and life','On','Off'],['nums','Damage numbers','On','Off'],['big','Button size','Large','Normal'],['left','Buttons on the','Left side','Right side']].forEach(([k,n,yes,no])=>add(n+': '+(opt[k]?yes:no),()=>{opt[k]=opt[k]?0:1;try{localStorage.setItem('bugSet',JSON.stringify(opt))}catch(e){}layout();settings(back)}));
+ add('Reset all progress',b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to erase everything, including Ari';return}up=[0,0,0,0];amber=0;own=[0];skin=0;story=[0,0,0,0];wipeRest();save();resetX();Object.assign(REC,{wave:0,lv:0,kos:0,parry:0,combo:0,king:0,clean:0,intro:0,got:{},ds:{}});saveRec();devBakSet(null);hsResetAccount();try{localStorage.removeItem('bugBest')}catch(e){}b.textContent='Progress erased'});
  add('Sound',()=>soundMenu(()=>settings(back)));add('Music player',()=>jukeScreen(()=>settings(back)));add('Controls',()=>ctlShow(true));add('Back up or restore progress',()=>backup(back));add('What\u2019s new',()=>news(()=>settings(back)));
  add('Back',()=>{d.style.display='none';back()});
  const o=document.createElement('button');o.textContent='Screen: '+['Auto','Vertical','Horizontal'][opt.screen||0];o.style.borderColor='#ffc83d';o.onclick=()=>{opt.screen=((opt.screen||0)+1)%3;try{localStorage.setItem('bugSet',JSON.stringify(opt))}catch(e){}orient();settings(back)};d.querySelector('h1').after(o)}
@@ -315,9 +315,9 @@ function overlay(w,h){x.save();const l=land(p.x,p.y),col=THEME||['#9fdc6a','#ffc
  x.fillStyle=col;amb.forEach(q=>{q.k+=.03;q.y=(q.y+(l==3?-q.s:q.s)*.016+h)%h;q.x=(q.x+Math.sin(q.k)*.5+w)%w;x.globalAlpha=.35+.3*Math.sin(q.k*2);x.fillRect(q.x,q.y,3,3)});x.globalAlpha=1;
  const low=p.hp<p.max*.3,g=x.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,h*.7);g.addColorStop(0,'#0000');g.addColorStop(1,low?'rgba(200,20,40,'+(.45+.15*Math.sin(performance.now()/150))+')':'#0a061899');x.fillStyle=g;x.fillRect(0,0,w,h);
  if(flash>0){flash-=.02;x.globalAlpha=Math.max(0,flash);x.fillStyle='#fff1b8';x.fillRect(0,0,w,h);x.globalAlpha=1}
- weatherDraw(w,h);x.fillStyle='#160f24bb';x.fillRect(4,4,250,114);x.fillStyle=F[p.f].c;x.fillRect(4,4,4,114);
+ weatherDraw(w,h);
  
- cmbT-=.016;if(cmbT<=0)cmb=0;if(cmb>1){const s=28+Math.max(0,cmbT-1.8)*60;x.font='700 '+s+'px "Pixelify Sans",monospace';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#160f24';x.fillStyle=cmb>9?'#ff5d6c':'#ffc83d';x.strokeText(cmb+' HITS',w/2,h*.27);x.fillText(cmb+' HITS',w/2,h*.27)}x.restore()}
+ cmbT-=.016;if(cmbT<=0)cmb=0;if(cmb>1&&window.comboHud)comboHud(w,h);x.restore()}
 // Hollow King boss moves
 let hz=[],waves=[];
 function kingHit(n,blockable,e,from){if(p.dead)return;const say2=(v,c)=>nums.push({x:p.x,y:p.y-40,v,t:.7,c});
@@ -363,12 +363,12 @@ function explore(){if(mode)return;chests=chests.filter(c=>{if(Math.hypot(c.x-p.x
 function kingFalls(e){kingRec();dying=4.6;dx0=e.x;dy0=e.y;boom=0;stop=.5;flash=.9;shake=.8;hz=[];waves=[];foes=[];say('The Hollow King falls!');tone(200,25,2.5,'sawtooth',.14)}
 function fall(dt){if(dying<=0)return;dying-=dt;shake=Math.max(shake,dying>1?.12:0);if((boom-=dt)<=0&&dying>.8){boom=.18;burst(dx0+R(-60,60),dy0+R(-120,20),['#ff8a2a','#ffc83d','#fff4d6'][R(0,3)|0],24,300);tone(R(90,200),30,.25,'sawtooth',.07)}
  if(dying<.8&&dying+dt>=.8){flash=1;for(let i=0;i<4;i++)burst(dx0,dy0-40,F[i].c,40,520);tone(220,880,1.2,'triangle',.12)}}
-function drawWorld(){if(!mode){chests.forEach(c=>{x.fillStyle='#160f24';x.fillRect(c.x-12,c.y-8,24,18);x.fillStyle='#8a5a2a';x.fillRect(c.x-10,c.y-6,20,14);x.fillStyle='#ffc83d';x.fillRect(c.x-10,c.y-2,20,3);x.fillRect(c.x-3,c.y-3,6,7)});
+function drawWorld(){if(!mode){
   SHR.forEach(([a,b],i)=>{if(!seen[i]){x.strokeStyle=F[i].c;x.lineWidth=3;x.beginPath();x.ellipse(a,b+24,30+Math.sin(performance.now()/300)*5,14,0,0,7);x.stroke()}})}
  foes.forEach(e=>{if(e.aim>0){x.save();x.strokeStyle='#ffd23f';x.lineWidth=3;x.setLineDash([10,8]);x.lineDashOffset=-performance.now()/20;x.shadowColor='#ffd23f';x.shadowBlur=8;x.beginPath();x.moveTo(e.x,e.y);x.lineTo(e.x+(e.ax-e.x)*1.3,e.y+(e.ay-e.y)*1.3);x.stroke();x.restore()}});
  if(dying>0){const k=1-dying/4.6;x.globalAlpha=Math.min(.6,dying);x.fillStyle='#fff1b8';x.fillRect(dx0-30-k*20,dy0-600,60+k*40,620);x.strokeStyle='#ffc83d';x.lineWidth=6;for(let i=0;i<3;i++){x.beginPath();x.ellipse(dx0,dy0+20,((k*3+i/3)%1)*220,((k*3+i/3)%1)*110,0,0,7);x.stroke()}
   x.fillStyle='#ffe38a';for(let i=0;i<24;i++)x.fillRect(dx0+Math.sin(i*7)*70,dy0-((k*400+i*23)%260),4,4);x.globalAlpha=1}}
-function marks(){foes.forEach(e=>{if(e.king)kingTag(e);if(e.sas&&e.move=='sword'&&!e.done)tele(e.x,e.y+18,48,e.mt/.45,true,.45-e.mt,.6);if(e.king&&e.move=='cleave'&&!e.done){const w=e.hp<e.max*.5?.65:.9;tele(e.x,e.y+22,95,e.mt/w,true,w-e.mt,.6)}if(e.sas){x.fillStyle='#ff8a2a';x.font='13px "Pixelify Sans",monospace';x.fillText('Sasori',e.x-20,e.y-68)}if(!e.type||e.boss)return;x.fillStyle=e.type=='archer'?'#ffb347':e.type=='shield'?'#9fc4ff':'#ff7ad0';x.font='11px "Pixelify Sans",monospace';x.fillText(e.type=='archer'?'Archer':e.type=='shield'?'Shield':'Rogue',e.x-18,e.y-68);
+function marks(){foes.forEach(e=>{if(e.sas&&e.move=='sword'&&!e.done)tele(e.x,e.y+18,48,e.mt/.45,true,.45-e.mt,.6);if(e.king&&e.move=='cleave'&&!e.done){const w=e.hp<e.max*.5?.65:.9;tele(e.x,e.y+22,95,e.mt/w,true,w-e.mt,.6)}return;x.fillStyle=e.type=='archer'?'#ffb347':e.type=='shield'?'#9fc4ff':'#ff7ad0';x.font='11px "Pixelify Sans",monospace';x.fillText(e.type=='archer'?'Archer':e.type=='shield'?'Shield':'Rogue',e.x-18,e.y-68);
   if(e.type=='shield'&&!(e.stun>0||e.open>0)){x.strokeStyle='#9fc4ff';x.lineWidth=4;x.beginPath();x.arc(e.x+e.dir*14,e.y,22,e.dir>0?-1.1:2,e.dir>0?1.1:4.3);x.stroke()}})}
 // the King staggers, collapses, then crumbles to embers (top first)
 const KINGDIE=A[4].f.dieD;   // his death, frame by frame
@@ -397,7 +397,7 @@ const STING=[ // chapters 3, 5, 6, 7 for each faction
 for(let f=0;f<4;f++){const o=STORY[f],n=NEW[0],foe=o[0][2],foe2=o[2][2];
  STORY[f]=[o[0],o[1],n[0],o[2],[n[1][0],n[1][1],foe,6,0,'siege'],[n[2][0],n[2][1],foe2,2,0,'ret'],[n[3][0],n[3][1],foe,8,0,'truce'],o[3]];
  const q=TALK[f],s=STING[f];TALK[f]=[q[0],q[1],s[0],q[2],s[1],s[2],s[3],q[3]]}
-function makeRival(flee,hp){spawn(true);const e=foes[foes.length-1];Object.assign(e,{sas:true,boss:false,type:'',f:p.f,lv:Math.max(1,p.lv),flee,hits:0,move:null,cd:1});e.hp=e.max=hp*HM[diff];return e}
+function makeRival(flee,hp){spawn(true);const e=foes[foes.length-1];Object.assign(e,{sas:true,boss:false,type:'',f:p.f,lv:Math.max(1,mode==0||mode==1?enemyLv()+1:p.lv),flee,hits:0,move:null,cd:1});e.hp=e.max=hp*HM[diff];return e}
 function chapterSetup(c,type){pal=null;p.w2=0;if(type=='amb'){foes=[];makeRival(.35,260)}if(type=='ret')makeRival(.3,380);if(type=='truce'){pal={sas:true,x:p.x+50,y:p.y,d:'D',dir:1,at:0,cd:1};say('Sasori has your back')}}
 function storyMore(){const[,ch]=chapter();if(ch[5]!='siege'||p.w2)return false;p.w2=1;for(let i=0;i<6;i++){spawn(true);const e=foes[foes.length-1];e.f=ch[2];e.lv=3}say('Second wave!');return true}
 const TAUNT={spam:'Sasori: Same swing again?',block:'Sasori: Hide behind that, see what happens.',far:'Sasori: Don\u2019t run. I shoot better than you.'};
@@ -422,7 +422,7 @@ function rivalDies(e){if(mode!=4){say('Sasori is beaten!');if(!noAmber()&&!own.i
 function rivalTick(dt){
  if(p.poison>0){p.poison-=dt;p.hp-=3*dt;if(Math.random()<.15)burst(p.x,p.y-10,'#b45cff',1,60)}
  if(p.hp<p.prev)p.st.hurt+=p.prev-p.hp;p.prev=p.hp;p.st.combo=Math.max(p.st.combo,cmb);
- const n=mode==0?p.lv:mode==1?wave:0;if(n>=3&&n%3==0&&p.amb!=n&&!foes.some(e=>e.sas)){p.amb=n;p.riv++;makeRival(p.riv>=4?0:.25,(150+p.lv*35)*(1+.25*p.riv)).big=1+.12*(p.riv-1);say('Sasori ambushes you!');tone(160,640,.5,'sawtooth',.1)}
+ const n=mode==0?p.lv:mode==1?wave:0;if(n>=3&&n%3==0&&p.amb!=n&&!foes.some(e=>e.sas)){p.amb=n;p.riv++;makeRival(p.riv>=4?0:.25,(150+enemyLv()*35)*(1+.25*p.riv)).big=1+.12*(p.riv-1);say('Sasori ambushes you!');tone(160,640,.5,'sawtooth',.1)}
  if(pal){const near=foes.reduce((q,e)=>!q||Math.hypot(e.x-pal.x,e.y-pal.y)<Math.hypot(q.x-pal.x,q.y-pal.y)?e:q,null),a=p.x-45-pal.x,b=p.y-pal.y,m=Math.hypot(a,b);pal.at-=dt;pal.cd-=dt;pal.mv=m>40;if(pal.mv){pal.x+=a/m*130*dt;pal.y+=b/m*130*dt;face(pal,a,b)}
   if(near&&pal.cd<=0){const u=near.x-pal.x,v=near.y-pal.y,l=Math.hypot(u,v)||1;if(l<280){pal.cd=1.4;face(pal,u,v);pal.an='gun';pal.al=pal.at=.35;shots.push({x:pal.x,y:pal.y,vx:u/l*380,vy:v/l*380,t:1,d:dmg()*.6})}}}}
 function report(){const s=p.st,r=s.hurt/p.max,rank=r<.25?'S':r<.6?'A':r<1.1?'B':'C';return '<br><b style="font-size:44px;text-align:center;color:#ffc83d">Rank '+rank+'</b>Time: '+Math.round((performance.now()-s.t)/1000)+' s<br>Longest combo: '+s.combo+'<br>Parries: '+s.parry+'<br>Damage taken: '+Math.round(s.hurt)}
@@ -446,7 +446,7 @@ function champAct(e,dt){if((e.sk-=dt)>0||Math.hypot(e.x-p.x,e.y-p.y)>330)return;
  if(e.f==3)for(let i=0;i<5;i++)zone(p.x+R(-110,110),p.y+R(-110,110),48,R(.9,1.5),15)}
 function newQuest(){const q=[['any',8,'Drive off 8 raiders',30],['archer',3,'Stop 3 Archers',35],['shield',3,'Break 3 Shield bearers',35],['rogue',3,'Catch 3 Rogues',35],['parry',3,'Land 3 parries',40]][Math.random()*5|0];return{k:q[0],need:q[1],text:q[2],pay:Math.round(q[3]*.4),got:0}}
 function questAdd(k){if(!quest||mode!=0||(quest.k!=k&&!(quest.k=='any'&&k!='parry')))return;if(++quest.got>=quest.need){amber+=gain(quest.pay);say('Quest done! +'+quest.pay+' amber');tone(500,1000,.3);quest=null}save()}
-function fell(e){questAdd(e.type||'none');if(e.champ&&!test&&noAmber())say('Cheats on: this village is not freed');else if(e.champ&&!test){vill[e.f]=1;const s=6+e.f;if(!own.includes(s))own.push(s);save();flash=.5;say('Village freed! '+SKINS[s][0]+' skin unlocked')}}
+function fell(e){if(e.champ&&mode==0)p.freed=(p.freed||0)+1;questAdd(e.type||'none');if(e.champ&&!test&&noAmber())say('Cheats on: this village is not freed');else if(e.champ&&!test){vill[e.f]=1;const s=6+e.f;if(!own.includes(s))own.push(s);save();flash=.5;say('Village freed! '+SKINS[s][0]+' skin unlocked')}}
 const villager=i=>({f:i,x:SHR[i][0]+45,y:SHR[i][1]+30,d:'D',dir:1,at:0});
 function hubAt(){return mode==0?SHR.findIndex((v,i)=>vill[i]&&Math.hypot(v[0]+45-p.x,v[1]+30-p.y)<70):-1}
 function talkHub(){const i=hubAt();if(!run||i<0)return;const d=pause();d.innerHTML='<h1>'+F[i].n+' village</h1><p>'+(quest?'Job: '+quest.text+' ('+quest.got+' of '+quest.need+'). Pays '+quest.pay+' amber.':'A villager has work for you.')+'</p>';
@@ -455,7 +455,7 @@ function talkHub(){const i=hubAt();if(!run||i<0)return;const d=pause();d.innerHT
 function drawHubs(){if(mode!=0)return;SHR.forEach((v,i)=>{if(!vill[i])return;const n=villager(i);sprite(n);x.fillStyle='#ffc83d';x.font='700 22px "Pixelify Sans",monospace';x.fillText(quest?'?':'!',n.x-4,n.y-44)})}
 function worldTick(dt){ultTick(dt);const n=p.st.parry;while((p.pp||0)<n){p.pp=(p.pp||0)+1;p.u=Math.min(100,(p.u||0)+20);questAdd('parry')}
  $('tk').style.display=hubAt()<0?'none':'block';
- if(mode==0)SHR.forEach((v,i)=>{if(vill[i]||champs[i]||Math.hypot(v[0]-p.x,v[1]-p.y)>230)return;champs[i]=1;spawn(true);const e=foes[foes.length-1];Object.assign(e,{champ:true,boss:true,type:'',f:i,x:v[0],y:v[1]+40,lv:Math.max(2,p.lv),sk:2});e.hp=e.max=(260+p.lv*30)*HM[diff];say(CH[i]+' guards this village!');tone(150,600,.5,'sawtooth',.1)});
+ if(mode==0)SHR.forEach((v,i)=>{if(vill[i]||champs[i]||Math.hypot(v[0]-p.x,v[1]-p.y)>230)return;champs[i]=1;spawn(true);const e=foes[foes.length-1];Object.assign(e,{champ:true,boss:true,type:'',f:i,x:v[0],y:v[1]+40,lv:Math.max(2,enemyLv()+1),sk:2});e.hp=e.max=(260+e.lv*30)*HM[diff];say(CH[i]+' guards this village!');tone(150,600,.5,'sawtooth',.1)});
  if(mode<2){if((envT-=dt)<=0){envT=45;env=(env+1+(Math.random()*3|0))%4;say(['The sky clears.','Night falls: Moths hit harder.','Rain: dodges recharge slower.','Fog rolls in: no minimap.'][env])}}else env=0}
 function weatherDraw(w,h){chDraw(w,h);const n=performance.now();if(p.freeze>0){x.fillStyle='#8fd6ff33';x.fillRect(0,0,w,h)}
  if(ultT>0&&p.f==3){x.fillStyle='#12002acc';x.fillRect(0,0,w,h);x.fillStyle='#d9b3ff';x.beginPath();x.arc(w/2,h*.22,46,0,7);x.fill();x.fillStyle='#12002a';x.beginPath();x.arc(w/2+12,h*.22-6,44,0,7);x.fill()}
@@ -613,7 +613,7 @@ function nextWave(){wave++;p.hp=Math.min(p.max,p.hp+p.max*.35);if(mode==1)for(le
 function say(t){msg=t;mt=2.5}
 function start(f){
  const ari=test?testAri:asel&&(mode!=4||!!(EX&&EX.type=='secret'));if(ari)f=1;DN.still=0;DN.on=false;DN.ult=0;DN.waltz=0;songSeq=0;shrMsg=null;petals.length=0;
- p={ari,f,x:W/2,y:W/2,hp:F[f].hp,max:F[f].hp,lv:1,xp:0,need:40,dir:1,cd:0,scd:0,hit:0,kos:0,dx:1,dy:0,d:'D',at:0,dead:0};corpses=[];drops=[];held=false;
+ p={ari,f,x:W/2,y:W/2,hp:F[f].hp,max:F[f].hp,lv:1,xp:0,need:80,dir:1,cd:0,scd:0,hit:0,kos:0,dx:1,dy:0,d:'D',at:0,dead:0};corpses=[];drops=[];held=false;
  p.max=p.hp=Math.round((ari?80:F[f].hp)*(1+.1*up[0]));champs=[0,0,0,0];env=0;envT=40;p.u=0;p.freeze=0;ultT=0;p.pp=0;pal=null;p.riv=0;p.amb=0;p.poison=0;p.prev=p.hp;p.st={t:performance.now(),combo:0,parry:0,hurt:0};loadMap(mode!=4?-1:test?(testSas?5:7):replay!=null?replay:(story[p.f]||0)%8,p.f);seed();p.sips=2;p.sk=0;p.drink=0;p.hcd=0;foes=[];shots=[];fx=[];wave=0;hz=[];waves=[];if(mode==4||mode==5){}else if(mode==3)spawn(true);else if(mode)nextWave();else for(let i=0;i<18;i++)spawn();
  if(cine)endCine();skipTitle();$('menu').style.display='none';run=true;say(mode==4?'Defeat the enemy':'Defeat rival bugs to level up');if(mode==4)briefing();
 }
@@ -621,7 +621,7 @@ function land(a,b){return (a>W/2?1:0)+(b>W/2?2:0)}
 function spawn(near){
  let a,b;do{if(near){const g=R(0,6.3),d=R(200,340);a=p.x+Math.cos(g)*d;b=p.y+Math.sin(g)*d}else{a=R(40,W-40);b=R(40,W-40)}}while(Math.hypot(a-p.x,b-p.y)<(near?180:280)||solid(a,b));
  let f=land(a,b);if(f==p.f)f=(f+1+(Math.random()*3|0))%4;
- const lv=Math.max(1,p.lv+(Math.random()*3|0)-1),hp=(25+lv*11)*HM[diff];
+ const lv=Math.max(1,enemyLv()+(Math.random()*3|0)-1),hp=(25+lv*11)*HM[diff];
  foes.push({f,x:a,y:b,lv,hp,max:hp,cd:1,hit:0,slow:0,dir:1,at:0});typed(foes[foes.length-1]);
 }
 let nums=[],shake=0;
@@ -696,39 +696,35 @@ function banner(w,h){if(!ban||PP!==p)return;if(ban.ari)return ariBanner(w,h);if(
  const iw=cutFace((f==4?'ari':f)+'A',6+t*10,y+H+9,Math.min(230,h*.4),w*.42),tx=Math.max(iw+22,w*.34);x.textAlign='left';x.fillStyle=COL[f];x.font='13px "Pixelify Sans",monospace';x.fillText(HERO[f],tx,y+28);x.fillStyle='#fff4d6';x.font='bold '+(ULTN[f].length>13?19:23)+'px "Pixelify Sans",monospace';x.fillText(ULTN[f],tx,y+54);x.font='12px "Pixelify Sans",monospace';x.fillStyle='#cfc6e8';
  let line='',ly=y+74;for(const wd of VOICE[f].ult.split(' ')){if(x.measureText(line+wd).width>w-tx-10){x.fillText(line,tx,ly);line='';ly+=14}line+=wd+' '}x.fillText(line,tx,ly);x.restore()}
 function update(t){if(mode==5)return storyTick(t);ariTick(t);shrTick(t);
- persona(t);p.at-=t;corpses.forEach(c=>c.at-=t);corpses=corpses.filter(c=>c.at>(c.king?-4:-1.3));if(p.dead){if(p.at<-.8){if(relay())return;run=false;if(test){retry('You fell');return}menu(report()+'<br>You fell at level '+p.lv+' with '+p.kos+' wins. Choose a faction to try again.')}return}sip(t);explore();fall(t);rivalTick(t);worldTick(t);p.mv=false;p.cd-=t;p.ccd-=t;if(p.guard)p.bt+=t;p.chain-=t;p.inv-=t;p.rcd-=t;shake-=t;nums=nums.filter(n=>{n.y-=30*t;return(n.t-=t)>0});if(p.roll>0){p.roll-=t;move(p,p.dx*420*t,p.dy*420*t)}comboTick(t);drops=drops.filter(d=>{if(p.hp<p.max&&Math.hypot(d.x-p.x,d.y-p.y)<28){p.hp=Math.min(p.max,p.hp+30);say('+30 health');return false}return true});p.scd-=t;p.hit-=t;mt-=t;
+ persona(t);p.at-=t;corpses.forEach(c=>c.at-=t);corpses=corpses.filter(c=>c.at>(c.king?-4:-1.3));if(p.dead){if(p.at<-2.4){if(relay())return;run=false;if(test){retry('You fell');return}menu(report()+'<br>You fell at level '+p.lv+' with '+p.kos+' kills. Choose a faction to try again.')}return}sip(t);explore();fall(t);p.rt=(p.rt||0)+t;rivalTick(t);worldTick(t);p.mv=false;p.cd-=t;p.ccd-=t;if(p.guard)p.bt+=t;p.chain-=t;p.inv-=t;p.rcd-=t;shake-=t;nums=nums.filter(n=>{n.y-=30*t;return(n.t-=t)>0});if(p.roll>0){p.roll-=t;move(p,p.dx*420*t,p.dy*420*t)}comboTick(t);drops=drops.filter(d=>{if(p.hp<p.max&&Math.hypot(d.x-p.x,d.y-p.y)<28){p.hp=Math.min(p.max,p.hp+30);say('+30 health');return false}return true});p.scd-=t;p.hit-=t;mt-=t;
  if(joy){const a=joy.cx-joy.x,b=joy.cy-joy.y,m=Math.hypot(a,b);if(m>8){p.mv=true;face(p,a,b);p.dx=a/m;p.dy=b/m;const v=(p.ari?128:F[p.f].sp)*(1+.05*up[2])*(p.bs||1)*(p.sapped>0?.55:1)*(p.guard||p.drink>0?.35:1)*Math.min(1,m/40)*t*(ch('swift')?1.6:1);
   move(p,p.dx*v,p.dy*v);}}
  p.hp=Math.min(p.max,p.hp+t*1.5);
- foes.forEach(e=>{e.hit-=t;e.cd-=t;e.slow-=t;if(e.disco>0)return discoHold(e,t);const a=p.x-e.x,b=p.y-e.y,m=Math.hypot(a,b)||1;if(p.freeze>0){e.mv=false;return}if(e.champ)champAct(e,t);if(e.king)return kingAI(e,a,b,m,t);if(e.sas)return sasAI(e,a,b,m,t);if(e.type=='archer'&&!e.boss)return archerAI(e,a,b,m,t);e.at-=t;face(e,a,b);e.mv=m<(mode?3000:190)&&m>26;
-  if(!(e.open>0)&&m<(mode?3000:190)&&m>26&&!(e.wind>0)&&!(e.stun>0)){const v=(e.slow>0?25:FAST*(55+e.f*6)*(e.type=='rogue'&&!e.boss?1.7:1))*t;{const ex=e.x,ey=e.y;move(e,a/m*v,b/m*v);if(Math.hypot(e.x-ex,e.y-ey)<v*.4){e.side=e.side||(Math.random()<.5?1:-1);move(e,-b/m*v*e.side,a/m*v*e.side)}}}
-  e.stun-=t;e.cp-=t;e.poise-=t;e.open-=t;if(m<34&&e.cd<=0&&!(e.wind>0)&&!(e.stun>0)&&foes.filter(o=>o.wind>0).length<3){e.heavy=Math.random()<.3;e.wind=(e.heavy?.85:.55)*(e.type=='rogue'?.75:1);e.wt=e.wind}
-  if(e.wind>0){e.wind-=t;e.mv=false;if(e.wind<=0){e.cd=1.3;e.open=.6;play(e,e.heavy?'hvy':'atk',.4);if(m<46){if(p.inv>0){nums.push({x:p.x,y:p.y-40,v:'Dodged',t:.6,c:'#6fdc5a'});p.scd=Math.max(0,p.scd-1)}else if(!e.heavy&&p.guard&&shieldFaces(e)&&p.bt<(p.f==1?.35:.25)){e.stun=1.3;e.cd=1.8;shake=.18;p.scd=0;p.chain=.9;p.combo=1;p.str='LL';nums.push({x:p.x,y:p.y-40,v:(p.st.parry++,burst(p.x,p.y-10,'#ffc83d',24,260),sfx('parry'),'Parry!'),t:.8,c:'#ffc83d'})}else if(!e.heavy&&p.guard&&shieldFaces(e)){p.hp-=(7+e.lv*2)*[.15,.5,.25,.25][p.f]*DM[diff]*DMX*(e.boss?1.8:1);nums.push({x:p.x,y:p.y-40,v:(sfx('block'),'Blocked'),t:.6,c:'#9fc4ff'})}else{play(p,'hurt',.25);cmb=0;burst(p.x,p.y-10,'#ff5d6c',12);sfx('ouch');p.hp-=(7+e.lv*2)*DM[diff]*DMX*(e.boss?1.8:1)*(e.heavy?1.6:1)*[.75,1,1.15,1][p.f]*(env==1&&e.f==3?1.25:1);p.hit=.15;shake=.12}}}}});
+ foes.forEach(e=>{e.hit-=t;e.cd-=t;e.slow-=t;if(e.disco>0)return discoHold(e,t);const a=p.x-e.x,b=p.y-e.y,m=Math.hypot(a,b)||1,rm=window.hsGap?Math.max(0,hsGap(e,a,b,m)):0;if(p.freeze>0){e.mv=false;return}if(e.champ)champAct(e,t);if(e.king)return kingAI(e,a,b,m,t);if(e.sas)return sasAI(e,a,b,m,t);if(e.type=='archer'&&!e.boss)return archerAI(e,a,b,m,t);e.at-=t;face(e,a,b);e.mv=m<(mode?3000:190)&&m-rm>26;
+  if(!(e.open>0)&&m<(mode?3000:190)&&m-rm>26&&!(e.wind>0)&&!(e.stun>0)){const v=(e.slow>0?25:FAST*(55+e.f*6)*(e.type=='rogue'&&!e.boss?1.7:1))*t;{const ex=e.x,ey=e.y;move(e,a/m*v,b/m*v);if(Math.hypot(e.x-ex,e.y-ey)<v*.4){e.side=e.side||(Math.random()<.5?1:-1);move(e,-b/m*v*e.side,a/m*v*e.side)}}}
+  e.stun-=t;e.cp-=t;e.poise-=t;e.open-=t;if(m-rm<34&&e.cd<=0&&!(e.wind>0)&&!(e.stun>0)&&foes.filter(o=>o.wind>0).length<3){e.heavy=Math.random()<.3;e.wind=(e.heavy?.85:.55)*(e.type=='rogue'?.75:1);e.wt=e.wind}
+  if(e.wind>0){e.wind-=t;e.mv=false;if(e.wind<=0){e.cd=1.3;e.open=.6;play(e,e.heavy?'hvy':'atk',.4);if(m-rm<46){if(p.inv>0){nums.push({x:p.x,y:p.y-40,v:'Dodged',t:.6,c:'#6fdc5a'});p.scd=Math.max(0,p.scd-1)}else if(!e.heavy&&p.guard&&shieldFaces(e)&&p.bt<(p.f==1?.35:.25)){e.stun=1.3;e.cd=1.8;shake=.18;p.scd=0;p.chain=.9;p.combo=1;p.str='LL';nums.push({x:p.x,y:p.y-40,v:(p.st.parry++,burst(p.x,p.y-10,'#ffc83d',24,260),sfx('parry'),'Parry!'),t:.8,c:'#ffc83d'})}else if(!e.heavy&&p.guard&&shieldFaces(e)){p.hp-=(7+e.lv*2)*[.15,.5,.25,.25][p.f]*DM[diff]*DMX*(e.boss?1.8:1);nums.push({x:p.x,y:p.y-40,v:(sfx('block'),'Blocked'),t:.6,c:'#9fc4ff'})}else{play(p,'hurt',.25);cmb=0;burst(p.x,p.y-10,'#ff5d6c',12);sfx('ouch');p.hp-=(7+e.lv*2)*DM[diff]*DMX*(e.boss?1.8:1)*(e.heavy?1.6:1)*[.75,1,1.15,1][p.f]*(env==1&&e.f==3?1.25:1);p.hit=.15;window.hsHit&&hsHit(e);shake=.12}}}}});
  updateHz(t);shots.forEach(s=>{s.x+=s.vx*t;s.y+=s.vy*t;s.t-=t;const e=foes.find(e=>Math.hypot(e.x-s.x,e.y-s.y)<20);if(e){hurt(e,s.d);s.t=0}});
  shots=shots.filter(s=>s.t>0&&cell(s.x,s.y)!=2);fx=fx.filter(f=>(f.t-=t)>0);
  const dead=foes.filter(e=>e.hp<=0);foes=foes.filter(e=>e.hp>0);
- dead.forEach(e=>{fell(e);if(e.king)kingFalls(e);if(e.sas)rivalDies(e);if(Math.random()<.3)drops.push({x:e.x,y:e.y});play(e,'die',1.1);corpses.push(e);p.kos++;burst(e.x,e.y-10,F[e.f].c,e.boss?50:20,240);sfx('ko');if(p.ls)p.hp=Math.min(p.max,p.hp+p.ls);if(mode!=3&&!test){{p.af=(p.af||0)+(e.boss?[5,8,12][diff]:[.2,.34,.5][diff]);const g=p.af|0;if(g){amber+=gain(g);p.af-=g;save()}}}if(p.f==3)p.hp=Math.min(p.max,p.hp+18);if(mode!=4)p.xp+=15+e.lv*5;while(p.xp>=p.need){p.xp-=p.need;p.lv++;p.need=p.need*1.45+20|0;p.max+=12;p.hp=p.max;say('Level '+p.lv+'! Health restored');flash=.5;burst(p.x,p.y,'#ffc83d',40,260);tone(330,1320,.4);p.pend=(p.pend||0)+1}if(!mode)spawn()});if((mode==1||mode==2)&&dead.length&&!foes.length&&p.hp>0)nextWave();
+ dead.forEach(e=>{fell(e);if(e.king)kingFalls(e);if(e.sas)rivalDies(e);if(Math.random()<.3)drops.push({x:e.x,y:e.y});play(e,'die',1.1);corpses.push(e);p.kos++;burst(e.x,e.y-10,F[e.f].c,e.boss?50:20,240);sfx('ko');if(p.ls)p.hp=Math.min(p.max,p.hp+p.ls);if(mode!=3&&!test){{p.af=(p.af||0)+(e.boss?[5,8,12][diff]:[.2,.34,.5][diff]);const g=p.af|0;if(g){amber+=gain(g);p.af-=g;save()}}}if(p.f==3)p.hp=Math.min(p.max,p.hp+18);if(mode!=4)p.xp+=15+e.lv*5;while(p.xp>=p.need){p.xp-=p.need;p.lv++;p.need=p.need*1.42+60|0;p.max+=12;p.hp=p.max;say('Level '+p.lv+'! Health restored');flash=.5;burst(p.x,p.y,'#ffc83d',40,260);tone(330,1320,.4);p.pend=(p.pend||0)+1}if(!mode)spawn()});if((mode==1||mode==2)&&dead.length&&!foes.length&&p.hp>0)nextWave();
  chTick();if(p.hp<=0){p.dead=1;play(p,'die',1)}
 }
 function bar(a,b,w,v,c){x.fillStyle='#160f24';x.fillRect(a,b,w,7);x.fillStyle=c;x.fillRect(a+1,b+1,Math.max(0,(w-2)*v),5)}
 function draw(){if(opt.joy){let a=0,b=0;if(joy){a=joy.cx-joy.x;b=joy.cy-joy.y;const m=Math.hypot(a,b);if(m>40){a*=40/m;b*=40/m}}$('knob').style.transform='translate('+a+'px,'+b+'px)'}
 
- const w=cv.clientWidth,h=cv.clientHeight,dp=devicePixelRatio||1;x.setTransform(dp,0,0,dp,0,0);const [camx,camy]=camera(),ox=Math.round(camx-w/2),oy=Math.round(camy-h/2);
+ const Z=fovZ(),w=cv.clientWidth*Z,h=cv.clientHeight*Z,dp=(devicePixelRatio||1)/Z;x.setTransform(dp,0,0,dp,0,0);const [camx,camy]=camera(),ox=Math.round(camx-w/2),oy=Math.round(camy-h/2);
  x.fillStyle='#0d0a18';x.fillRect(0,0,w,h);x.save();x.translate(-ox,-oy);if(shake>0&&opt.shake)x.translate(Math.random()*6-3,Math.random()*6-3);
- x.imageSmoothingEnabled=false;x.drawImage(MAP,ox,oy,w,h,ox,oy,w,h);drops.forEach(d=>{x.fillStyle='#160f24';x.fillRect(d.x-8,d.y+4,16,16);x.fillStyle='#ff5d6c';x.fillRect(d.x-2,d.y+6,4,12);x.fillRect(d.x-6,d.y+10,12,4)});
- fx.forEach(f=>{if(f.hide)return;x.strokeStyle='#fff4d6';x.lineWidth=4;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.stroke()});
+ x.imageSmoothingEnabled=false;x.drawImage(MAP,ox,oy,w,h,ox,oy,w,h);
+ fxRings();
  drawHz();drawWorld();if(pal)sprite(pal);drawHubs();shrDraw();if(mode==5)storyProps();corpses.forEach(sprite);
- foes.forEach(e=>{if(Math.abs(e.x-camx)>w/2+60||Math.abs(e.y-camy)>h/2+80)return;if(e.wind>0)tele(e.x,e.y+18,42,1-e.wind/(e.wt||.55),!e.heavy,e.wind,.6);sprite(e);if(!e.king)bar(e.x-18,e.y-(e.king?208:e.boss?100:52),36,e.hp/e.max,'#ff5d6c');x.fillStyle='#fff';x.font='11px "Pixelify Sans",monospace';if(mode!=4&&!e.king)x.fillText('Lv '+e.lv,e.x-12,e.y-(e.king?212:e.boss?104:56))});
+ foes.forEach(e=>{if(Math.abs(e.x-camx)>w/2+60||Math.abs(e.y-camy)>h/2+80)return;if(e.wind>0)tele(e.x,e.y+18,42,1-e.wind/(e.wt||.55),!e.heavy,e.wind,.6);sprite(e);hpBar(e)});
  if(p.inv>0)x.globalAlpha=.5;sprite(p);x.globalAlpha=1;propsOver(w,h);ariFx();if(p.guard)shieldDraw();x.font='15px "Pixelify Sans",monospace';fxDraw();personaDraw();marks();if(p.drink>0){bar(p.x-22,p.y-58,44,1-p.drink/1.2,'#9dff7a')}if(opt.nums)nums.forEach(n=>{x.fillStyle=n.c;x.fillText(n.v,n.x-8,n.y)});
  x.fillStyle='#ffc83d';shots.forEach(s=>{x.save();x.translate(s.x,s.y-8);x.rotate(Math.atan2(s.vy,s.vx));const S=A[2];x.imageSmoothingEnabled=true;x.drawImage(S.img,...S.shot,-34,-9,58,18);x.restore()});
- x.restore();if(VN||AV)return;if(mode==5)return storyHud(w,h);
+ fxStatus();heroTop();const TM=x.getTransform();x.restore();if(VN||AV)return;if(mode==5)return storyHud(w,h);
  x.fillStyle='#fff';x.font='16px "Pixelify Sans",monospace';
- overlay(w,h);shrHud(w,h);x.fillText((mode==4?'':'Lv '+p.lv+'   ')+'Wins '+p.kos+'   Amber '+amber,10,22);bar(10,30,160,p.hp/p.max,'#ff5d6c');if(mode!=4)bar(10,40,160,p.xp/p.need,'#6fdc5a');
- x.fillText((MAPNAME||F[land(p.x,p.y)].n+' lands')+(mode==1||mode==2?'   Wave '+wave:''),10,66);x.fillText(p.ari?'The last dancer of the roots':'Beats '+F[(p.f+1)%4].n.split(' ')[0]+', weak to '+F[(p.f+3)%4].n.split(' ')[0],10,108);
- const mm=miniSize(),mx=w-mm-10,k=mm/W;x.drawImage(MAP,mx,10,mm,mm);x.fillStyle='#ff5d6c';foes.forEach(e=>x.fillRect(mx+e.x*k-1,10+e.y*k-1,3,3));x.fillStyle='#fff';x.fillRect(mx+p.x*k-2,10+p.y*k-2,5,5);if(!mode){x.fillStyle='#ffc83d';chests.forEach(c=>{if(Math.hypot(c.x-p.x,c.y-p.y)<350)x.fillRect(mx+c.x*k-2,10+c.y*k-2,4,4)});SHR.forEach(([a,b],i)=>{if(!seen[i]){x.strokeStyle=F[i].c;x.lineWidth=2;x.strokeRect(mx+a*k-4,10+b*k-4,8,8)}})}
- if(env==3){x.fillStyle='#8a90a0';x.fillRect(w-90,10,80,80);x.fillStyle='#fff';x.fillText('Fog',w-62,54)}meter(h);x.fillStyle='#fff4d6';x.font='13px "Pixelify Sans",monospace';x.fillText(p.ccd>0?'Stomp: '+Math.ceil(p.ccd)+' s':(DEV=='touch'?'Swipe down: Stomp':'Stomp ready'),8,h-8);
- if(mt>0)x.fillText(msg,10,88);banner(w,h);
- $('dg').textContent=p.rcd>0?p.rcd.toFixed(1):'Dodge';$('hl').textContent=p.sips?'Heal '+p.sips:p.hre>0?Math.ceil(p.hre):'Heal 0';$('hl').style.opacity=p.sips?1:.4;$('cc').textContent=p.ccd>0?Math.ceil(p.ccd):'Stomp';$('sp').textContent=p.scd>0?Math.ceil(p.scd):p.ari?'Special':'Special '+SPARR[p.f];
+ overlay(w,h);heroTop(TM);bossHud(w,h);shrHud(w,h);domHud(w,h);banner(w,h);
+ $('dg').textContent='Dodge';$('hl').textContent='Heal '+(p.sips||0);$('hl').style.opacity=p.sips?1:.4;$('cc').textContent=p.ccd>0?Math.ceil(p.ccd):'Stomp';$('sp').textContent=p.ari?'Special':'Special '+SPARR[p.f];
 }
 function loop(n){const t=Math.max(0,Math.min(.05,(n-last)/1000));last=n;requestAnimationFrame(loop);if(run&&cine){cineTick(t);draw()}else if(run){{const sp=LAB?LAB.spd:1,n=Math.ceil(sp),k=t*sp/n;for(let i=0;i<n&&run&&!cine;i++){if(LAB)labBefore(k);update(stop>0?(stop-=t/n,0):k);if(LAB)labAfter()}}if(run){watch(t);findEntrance()}draw();if(mode==3)coach();else if(run&&mode==4&&!LAB&&!foes.length&&!p.dead&&dying<=0&&!storyMore())win();else if(run&&p.pend&&!p.dead)levelPick()}}
 function size(){const dp=devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*dp);cv.height=Math.round(cv.clientHeight*dp)}
@@ -750,7 +746,7 @@ function menu(t){if(LAB)labClose();if(AS||mode==5)storyEnd();replay=null;if(cine
  row(['Easy','Normal','Hard'],diff,i=>diff=i);
  const g=row(F.map(f=>f.n.split(' ')[0]),asel?-1:sel,i=>{sel=i;asel=false},'grid');[...g.children].forEach((b,i)=>b.style.borderColor=F[i].c);
  ariSlot(m,again);const f=F[sel],info=document.createElement('div');info.className='info';info.style.borderColor=f.c;
- info.innerHTML='<b>'+['Sir Kabuto','Sister Kamakiri','Duelist Hachi','Seer Yaga'][sel]+'</b>'+f.s+'<br>+ '+['Tough, strong block','Fast, wide parry window','Quick dodge, ranged Special','Heals on wins, huge Special'][sel]+'<br>\u2212 '+['Slowest feet, longest dodge wait','Weak block, light hits','Fragile','Weak strikes, slow Special'][sel]+(mode==4?'<br>Story: '+((story[sel]||0)>=8?'complete':'chapter '+((story[sel]||0)+1)+' of 8'):best?'<br>Best level: '+best:'');
+ info.innerHTML='<b>'+['Sir Kabuto','Sister Kamakiri','Duelist Hachi','Seer Yaga'][sel]+'</b>'+f.s+'<br>+ '+['Tough, strong block','Fast, wide parry window','Quick dodge, ranged Special','Heals on kills, huge Special'][sel]+'<br>\u2212 '+['Slowest feet, longest dodge wait','Weak block, light hits','Fragile','Weak strikes, slow Special'][sel]+(mode==4?'<br>Story: '+((story[sel]||0)>=8?'complete':'chapter '+((story[sel]||0)+1)+' of 8'):best?'<br>Best level: '+best:'');
  if(asel)ariInfo(info);m.append(info);
  btn(m,'PLAY','#fff4d6',()=>mode==4?(asel?ariStory():chapterMap(sel)):fade(()=>start(sel))).className='play';
  const foot=document.createElement('div');foot.className='row';btn(foot,'Store',null,()=>storeScreen(again));btn(foot,'Tutorial',null,tutorial);btn(foot,'Records',null,()=>records(again));btn(foot,'Settings',null,()=>settings(again));m.append(foot);m.querySelector('h1').onclick=()=>fade(showTitle)}
@@ -838,7 +834,7 @@ function chapterMap(f){if(cine)endCine();if(!REC.intro)return intro(()=>chapterM
 // pause
 function pauseMenu(){if(LAB&&LAB.sand)return sandMenu();if(cine)endCine();const d=pause();d.style.zIndex=20;d.innerHTML='<h1>Paused</h1><p class="sub">'+HERO[HI()]+(mode==4||mode==5?'':', level '+p.lv)+'</p>';
  const add=(n,c,fn)=>{btn(d,n,c,fn).style.textAlign='center'};add('Resume','#ffc83d',resume);add('Settings','#59896a',()=>settings(pauseMenu));if(mode==5){add('Quit to menu','#ff5d6c',()=>fade(()=>{d.style.display='none';menu('Your place in the story is saved.')}));return}add('Store','#59896a',openShop);
- add('Controls','#59896a',()=>ctlShow(true));add('Combos','#ff8a2a',()=>comboFromPause(pauseMenu));add('How to play','#59896a',()=>{const h=pause();h.innerHTML='<h1>How to play</h1><p>'+(opt.joy?'Use the joystick to move.':'Drag anywhere to move.')+' Light and Heavy attacks chain into combos. The full list is under Combos.<br><br>Gold warning: block just before it lands to parry. Red warning: dodge.<br><br>Parry an arrow or shot to send it back to the shooter.<br><br>Swipe down to stomp. Swipe up when the Ultimate bar is full.<br><br>Heal drinks sap, but a hit interrupts it. Use both sips and the flask refills after 30 seconds. Falling branches, sticky sap and lantern fire hurt everyone.<br><br>Equip charms from the main menu.'+pcHelp()+'</p>';btn(h,'Back','#fff4d6',pauseMenu).style.textAlign='center'});
+ add('Controls','#59896a',()=>ctlShow(true));add('Combos','#ff8a2a',()=>comboFromPause(pauseMenu));add('How to play','#59896a',()=>{const h=pause();h.innerHTML='<h1>How to play</h1><p>'+(opt.joy?'Use the joystick to move.':'Drag anywhere to move.')+' Light and Heavy attacks chain into combos. The full list is under Combos.<br><br>Gold warning: block just before it lands to parry. Red warning: dodge.<br><br>Parry an arrow or shot to send it back to the shooter.<br><br>Swipe down to stomp. Swipe up when the Ultimate bar is full.<br><br>Heal drinks sap, but a hit interrupts it. Use both sips and the flask refills after 30 seconds. Falling branches, sticky sap and lantern fire hurt everyone.<br><br>Specials and ultimates can stun, slow, poison or burn, and enemy hits sometimes do too.<br><br>Practice anything under Training on the main menu. Level upgrades can be picked for you in Settings.<br><br>Equip charms from the main menu.'+pcHelp()+'</p>';btn(h,'Back','#fff4d6',pauseMenu).style.textAlign='center'});
  add('Quit to menu','#ff5d6c',()=>fade(()=>{d.style.display='none';menu('Choose your mode and faction.')}))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&p&&!p.dead)pauseMenu()});
 // boss entrances
@@ -1034,7 +1030,7 @@ coach=function(){if(!run)return;const last=LESSONS.length-1,L=LESSONS[tstep],hea
  const d=$('tip');d.style.display='block';d.textContent=(tstep+1)+' of '+LESSONS.length+': '+(tstep==0&&opt.joy?'Push the joystick to move.':LESSONS[tstep][0]);
  skipBtn.style.display=tstep<last?'block':'none';skipBtn.style.top=(d.offsetTop+d.offsetHeight+6)+'px'};
 function finish(){$('tip').style.display='none';skipBtn.style.display='none';
- _card('Training complete','There is more to find:<br><br><b>Story:</b> choose calm or sharp replies.<br><b>Charms:</b> equip two bonuses.<br><b>Challenges:</b> boss rush, a daily rule, New Game+ and a secret.<br><b>Hazards:</b> branches, sap and fire hurt rivals too.','Done',()=>menu('Choose a mode and faction.'))}
+ _card('Training complete','There is more to find:<br><br><b>Story:</b> choose calm or sharp replies.<br><b>Charms:</b> equip two bonuses.<br><b>Challenges:</b> boss rush, a daily rule, New Game+ and a secret.<br><b>Hazards:</b> branches, sap and fire hurt rivals too.<br><b>Statuses:</b> specials and ultimates can stun, slow, poison or burn. So can enemies.<br><b>Training:</b> practice on the main menu, at no cost.','Done',()=>menu('Choose a mode and faction.'))}
 const _upd=update;
 update=function(t){if(skipBtn.style.display!='none'&&mode!=3)skipBtn.style.display='none';_upd(t)};
 const _menu2=menu;
@@ -1352,7 +1348,7 @@ function storyProps(){if(!AS)return;const n=performance.now(),q=AS.pts[AS.step],
 function storyHud(w,h){if(!AS)return;const C=AST[AS.c],q=AS.pts[AS.step];x.save();x.textAlign='center';
  const bw=Math.min(w-miniSize()-30,330);x.fillStyle='#160f24e6';x.fillRect(8,8,bw,60);x.fillStyle='#ff4d5e';x.fillRect(8,8,4,60);x.fillStyle='#fff4d6';x.font='14px "Pixelify Sans",monospace';x.textAlign='left';x.fillText(C.goal,18,30,bw-18);
  x.fillStyle='#ffc83d';x.fillText(AS.c==0?'Memories found: '+AS.step+' of 4':AS.c==1?'Songs remembered: '+AS.step+' of 4':'Chapter 3: Last Dance',18,54,bw-18);
- const mm=miniSize(),mx=w-mm-10,k=mm/W;x.drawImage(MAP,mx,10,mm,mm);if(q&&Math.floor(performance.now()/350)%3){x.fillStyle='#ffc83d';x.fillRect(mx+q[0]*k-4,10+q[1]*k-4,8,8)}x.fillStyle='#fff';x.fillRect(mx+p.x*k-2,10+p.y*k-2,5,5);
+ const mm=miniSize(),mx=w-mm-10,k=mm/W;x.drawImage(window.MINI||MAP,mx,10,mm,mm);if(q&&Math.floor(performance.now()/350)%3){x.fillStyle='#ffc83d';x.fillRect(mx+q[0]*k-4,10+q[1]*k-4,8,8)}x.fillStyle='#fff';x.fillRect(mx+p.x*k-2,10+p.y*k-2,5,5);
  if(q){const[cx_,cy_]=camera(),px=w/2+p.x-cx_,py=h/2+p.y-cy_,a=Math.atan2(q[1]-p.y,q[0]-p.x),far=Math.hypot(q[0]-p.x,q[1]-p.y);
   if(far>100){const bob=Math.sin(performance.now()/160)*4;x.translate(px+Math.cos(a)*(62+bob),py-6+Math.sin(a)*(62+bob));x.rotate(a);x.fillStyle='#ffc83d';x.strokeStyle='#160f24';x.lineWidth=3;x.beginPath();x.moveTo(18,0);x.lineTo(-8,-13);x.lineTo(-2,0);x.lineTo(-8,13);x.closePath();x.stroke();x.fill()}}
  x.restore()}
@@ -1583,7 +1579,7 @@ function chTick(){if(chtAny())p.cheated=1;
 const CONF=['#ff5d6c','#ffc83d','#6fdc5a','#6fa8ff','#d48cff','#fff4d6'];
 const confetti=e=>{for(const c of CONF)burst(e.x,e.y-16,c,4,260)};
 function chDraw(w,h){if(ch('disco')){x.fillStyle='hsla('+(performance.now()/12%360)+',95%,55%,.18)';x.fillRect(0,0,w,h)}
- if(chtAny()&&!(LAB&&!LAB.sand)){x.save();x.font='11px "Pixelify Sans",monospace';x.textAlign='left';x.fillStyle='#160f24e6';x.fillRect(8,122,150,18);x.fillStyle='#ffc83d';x.fillText('Cheats on \u00b7 no rewards',14,135,138);x.restore()}}
+ if(chtAny()&&!(LAB&&!LAB.sand)){x.save();x.font='11px "Pixelify Sans",monospace';x.textAlign='left';x.fillStyle='#160f24e6';x.fillRect(8,180,150,18);x.fillStyle='#ffc83d';x.fillText('Cheats on \u00b7 no rewards',14,193,138);x.restore()}}
 function cheatMenu(back){const d=sub();d.style.zIndex=20;d.innerHTML='<h1>Cheat codes</h1><p class="sub">'+chtCount()+' of '+CHEATS.length+' unlocked. Each new achievement unlocks one.<br>While any cheat is on: no amber, achievements or records.</p>';
  const done=()=>btn(d,'Back','#fff4d6',()=>settings(back)).style.textAlign='center';done();
  if(chtAny())btn(d,'Turn all off','#ff5d6c',()=>{CHT.on={};chtSave();cheatMenu(back)}).style.textAlign='center';
@@ -1914,7 +1910,7 @@ function bossFx(e){const s=e.king?1.6:1,a=Math.atan2(p.y-e.y,p.x-e.x),m=e.move;
   if(m=='cut')aq(0,()=>{ring(e.x,e.y+18,8,82,'#ff8a2a',7,.35);arc(e.x,e.y-8,a,66,'#ff8a2a','#fff',.28,3.6);dust(e.x,e.y+20,14);crack(e.x,e.y+20,56,'#ffd36b',.7)})}}
 
 // ---------------- names and lessons for the new specials ----------------
-['Hammer Slam: face up','Knife Jab: face right','Stinger Volley: face left, homing bolts','Lantern Burst: face down, heals a little'].forEach((s,i)=>F[i].s=s);
+['Hammer Slam: face up, stuns','Knife Jab: face right, slows','Stinger Volley: face left, poisons','Lantern Burst: face down, burns and heals'].forEach((s,i)=>F[i].s=s);
 SPN.splice(0,4,'Hammer Slam','Knife Jab','Stinger Volley','Lantern Burst');
 const _arisp=ariSpecial;ariSpecial=function(){SPN[4]=p.d=='R'?'Tango Dash':p.d=='U'?'Disco Fever':'Crimson Waltz';_arisp()};
 const _ariInfoA=ariInfo;ariInfo=function(info){_ariInfoA(info);info.innerHTML=info.innerHTML.replace('Crimson Waltz: a spinning blade dance','Specials: Waltz (face down), Tango Dash (side), Disco Fever (up)')};
@@ -2233,7 +2229,7 @@ function paintStory(c,f){const m=MAP.getContext('2d'),{rnd,pick,PAL,BIOME,put,ar
   MP.px(m,752,120,96,680,'#3a0f16');for(let y=120;y<800;y+=22){MP.px(m,752,y,96,2,'#5c1a20')}[752,842].forEach(x=>{MP.px(m,x,120,6,680,'#c98712');MP.px(m,x+1,120,2,680,'#ffe38a')});
   scatter(90,(a,b)=>{glow(m,a,b+20,34,'rgba(255,58,26,.24)');m.lineCap='round';let u=a,v=b;const pts=[[u,v]];for(let i=0;i<7;i++){u+=rnd(-13,13);v+=rnd(2,12);pts.push([u,v])}[['#4a0c0a',5],['#d9381e',3],['#ffb04a',1]].forEach(([c_,w])=>{m.strokeStyle=c_;m.lineWidth=w;m.beginPath();pts.forEach(([x,y],i)=>i?m.lineTo(x,y):m.moveTo(x,y));m.stroke()})},60);
   [['#160f24',12],['#d9381e',6],['#ffc24a',2]].forEach(([c_,w])=>{m.strokeStyle=c_;m.lineWidth=w;m.beginPath();m.arc(800,800,340,0,7);m.stroke()});
-  for(let k=0;k<12;k++){const g=k/12*6.283,a=800+Math.cos(g)*430|0,b=800+Math.sin(g)*430|0;block(a-18,b-14,36,40);at(b+26,()=>{glow(m,a,b-20,60,'rgba(255,93,58,.3)');put(m,art('obel',()=>MP.sprite(46,104,x_=>{MP.box(x_,2,92,42,12,'#2c2433');MP.poly(x_,[[8,92],[12,14],[23,0],[34,14],[38,92]],'#2c2433');MP.poly(x_,[[8,92],[12,14],[23,0],[20,92]],'#4a3d55');MP.box(x_,20,28,6,52,'#d9381e');MP.box(x_,22,30,2,48,'#ffb04a');MP.box(x_,2,92,42,3,'#6b5a78')})),a,b+26,true)})}
+  for(let k=0;k<12;k++){const g=k/12*6.283,a=800+Math.cos(g)*430|0,b=800+Math.sin(g)*430|0;if(k!=9)block(a-18,b-14,36,40);at(b+26,()=>{glow(m,a,b-20,60,'rgba(255,93,58,.3)');put(m,art('obel',()=>MP.sprite(46,104,x_=>{MP.box(x_,2,92,42,12,'#2c2433');MP.poly(x_,[[8,92],[12,14],[23,0],[34,14],[38,92]],'#2c2433');MP.poly(x_,[[8,92],[12,14],[23,0],[20,92]],'#4a3d55');MP.box(x_,20,28,6,52,'#d9381e');MP.box(x_,22,30,2,48,'#ffb04a');MP.box(x_,2,92,42,3,'#6b5a78')})),a,b+26,true)})}
   block(720,110,160,180);at(290,()=>put(m,art('throne',()=>MP.sprite(170,190,g=>{MP.box(g,0,166,170,24,'#2c2433');MP.box(g,0,166,170,5,'#6b5a78');MP.box(g,14,148,142,20,'#3a2f44');MP.box(g,14,148,142,4,'#6b5a78');
     [[30,70],[50,30],[70,48],[85,0],[100,48],[120,30],[140,70]].forEach(([x,y])=>{MP.poly(g,[[x-9,110],[x,y],[x+9,110]],'#4a3d55');MP.poly(g,[[x-9,110],[x,y],[x,110]],'#6b5a78')});
     MP.box(g,30,86,110,62,'#3a2f44');MP.box(g,48,66,74,84,'#2c2433');MP.box(g,56,78,58,68,'#5c1a20');MP.box(g,56,78,14,68,'#7a2a30');[34,126].forEach(x=>{MP.box(g,x,112,12,38,'#4a3d55');MP.disc(g,x+6,112,9,8,'#c98712');MP.disc(g,x+4,110,3,3,'#ffe38a')});MP.disc(g,85,62,9,9,'#ff5d3a');MP.disc(g,83,60,3,3,'#ffd9a0')})),800,290,true));
@@ -2245,15 +2241,15 @@ function paintStory(c,f){const m=MAP.getContext('2d'),{rnd,pick,PAL,BIOME,put,ar
 loadMap=function(c,f){const m=MAP.getContext('2d');
  if(c<0){if(MAPNAME){m.clearRect(0,0,W,W);m.drawImage(worldMap,0,0);G.set(worldG);TALL.length=0;TALL.push(...WORLDTALL);MAPNAME='';THEME=null}return}
  const[name,,air]=MAPS[c];MAPNAME=name;THEME=air||F[c==0?f:(f+1)%4].c;paintStory(c,f)};
-paintWorld();worldMap=document.createElement('canvas');worldMap.width=worldMap.height=W;worldMap.getContext('2d').drawImage(MAP,0,0);worldG=G.slice();
+worldMap=document.createElement('canvas');worldMap.width=worldMap.height=W;worldMap.getContext('2d').drawImage(MAP,0,0);worldG=G.slice();
 
 // tall things go see-through over anyone standing behind them
 function propsOver(w,h){const[camx,camy]=camera(),who=[p,...foes.filter(e=>!e.king&&Math.abs(e.x-camx)<w/2+60&&Math.abs(e.y-camy)<h/2+80)];
  for(const t of TALL){if(who.some(o=>o&&o.y+16<t.base-4&&o.y+16>t.y+14&&o.x>t.x-6&&o.x<t.x+t.c.width+6)){x.globalAlpha=.55;x.drawImage(t.c,t.x,t.y);x.globalAlpha=1}}}
 // ---------------- tutorial: try every fighter's special, then go back to your own ----------------
 // [fighter, is Ari, facing needed, what to do]
-function tutList(){const l=[[0,false,'U','Sir Kabuto\u2019s Hammer Slam: face up'],[1,false,'R','Sister Kamakiri\u2019s Knife Jab: face right'],
-  [2,false,'L','Duelist Hachi\u2019s Stinger Volley: face left, and the bolts home in'],[3,false,'D','Seer Yaga\u2019s Lantern Burst: face down, and it heals you a little']];
+function tutList(){const l=[[0,false,'U','Sir Kabuto\u2019s Hammer Slam stuns: face up'],[1,false,'R','Sister Kamakiri\u2019s Knife Jab slows: face right'],
+  [2,false,'L','Duelist Hachi\u2019s Stinger Volley poisons: face left, and the bolts home in'],[3,false,'D','Seer Yaga\u2019s Lantern Burst burns and heals you: face down']];
  if(ARIS.got)l.push([1,true,'D','Ari\u2019s Crimson Waltz: face down'],[1,true,'R','Ari\u2019s Tango Dash: face left or right'],[1,true,'U','Ari\u2019s Disco Fever: face up, and they have to dance']);
  return l}
 function tutWear(k){const[f,ari,dir,what]=T.list[k];T.k=k;T.done=0;p.f=f;p.ari=ari;p.scd=0;p.at=0;p.cd=0;p.hint=0;
@@ -2365,7 +2361,9 @@ function drawLand(g,w,h){if(!LAND_||LAND_.width!=Math.round(w)||LAND_.height!=Ma
  g.save();g.imageSmoothingEnabled=false;g.drawImage(LAND_,0,0,w,h);g.restore()}
 // ---------------- what's new since 1.0 (secrets stay hinted, not named) ----------------
 const WHATSNEW=[
- ['New in '+GAMEVER+': New Songs, New Rhythms',['New music: a Heartsap theme and a theme for each character.','A music player in Records and Settings.','A Sound menu in Settings, with volume sliders, bass, treble, echo and quick setups.','Use both sips, then the flask refills after 30 seconds. It repeats for the whole fight.']],
+ ['New in 1.4: New Looks, New Life',['Training mode: free practice, a parry and dodge drill, combo trials and boss practice.','Specials and ultimates stun, slow, poison or burn. Enemies can do it to you too.','Level upgrades can be picked for you: Settings, then Level upgrades.','Leveling up gets harder the further you go.','Light and heavy attacks hit with a deeper sound.','New art for every map, with shaders, swaying trees, grasshoppers and crickets.','New fight effects, sounds, health bars and boss bars.','New menus and HUD for phone, controller and keyboard.','Ticks and fleas now attack in swarms.','Account level, challenges and a Deep Sea battle pass.','New rewards: mastery, an endless boss rush, art cards and the first manga volume.','The story so far has been repainted.','New special and ultimate animations.','Profile icons and usernames, 72 level-up upgrades, a new combo counter, and music that speeds up with your combo.','A new skin screen and new credits.','Video settings: visual modes, including full pixelate, field of view and camera.','Control presets, and buttons you can move or hide.','Retro Edition unlocks after all four stories.']],
+ ['New in 1.3.1: fair fights',['Enemy levels now rise with your progress: by wave, or over time and with each village freed in Survival.','Enemy level colors: green is weaker than you, white is even, orange and red are stronger.']],
+ ['New in 1.3: New Songs, New Rhythms',['New music: a Heartsap theme and a theme for each character.','A music player in Records and Settings.','A Sound menu in Settings, with volume sliders, bass, treble, echo and quick setups.','Use both sips, then the flask refills after 30 seconds. It repeats for the whole fight.']],
  ['New in 1.2: play it your way',['Full PC support with keyboard and mouse, a bigger picture and full screen.','Controllers work on PC and phones, and the screen follows whatever you are using.','Change any key, mouse button or controller button under Controls.','Move and resize the on-screen buttons on a phone, and add Stomp and Ultimate buttons.','The tutorial shows the controls for the way you are playing.']],
  ['A whole new look',['Every hero, Sasori and the Hollow King have new art, with new attack, dodge, hurt and fall animations and effects.','All the maps are repainted.','Falling trees, sticky sap and lantern fire are all newly drawn.','A new title screen: the Heartsap tree, in its own valley.','Meet the two villains and they appear on the title screen.']],
  ['A secret fifth fighter',['Someone new is waiting to be found. She has her own story, her own specials and an ultimate like no other.','If you stand still long enough with her, she dances.']],
@@ -2373,7 +2371,7 @@ const WHATSNEW=[
  ['New things to find',['Cheat codes, earned with achievements. Turn them on in Settings.','Character stories in the gallery, unlocked as you play.','Two-tone skins, including a new one for beating the Hollow King.','New achievements for meeting the villains.','Some say four songs can still be heard.']],
  ['Better all round',['Heroes rebalanced: the Beetle is much faster.','Amber is harder to earn.','Enemies hit harder on Normal and Hard.','Painted portraits appear for special and ultimate attacks.','Change the minimap size in Settings.','Back up your progress and restore it, in Settings.','Controllers work with all the new buttons.']],
  ['Fixes',['Bosses mode no longer locks up when you level up.','The combo counter no longer runs off the screen.','The Hollow King\u2019s health bar now floats above his head.']]];
-news=function(back){const d=sub();d.innerHTML='<h1>New Songs, New Rhythms</h1><p class="sub">What\u2019s new in version '+GAMEVER+', and everything since 1.0</p>';
+news=function(back){const d=sub();d.innerHTML='<h1>New Looks, New Life</h1><p class="sub">What\u2019s new in version '+GAMEVER+', and everything since 1.0</p>';
  const close=()=>{const b=document.createElement('button');b.textContent='Let\u2019s go';b.style.borderColor='#ffc83d';b.style.textAlign='center';b.onclick=()=>{d.style.display='none';if(back)back()};d.append(b)};
  close();
  for(const[head,lines]of WHATSNEW){const q=document.createElement('div');q.className='info';q.style.textAlign='left';q.innerHTML='<b style="color:#ffc83d">'+head+'</b>'+lines.map(t=>'<span style="display:block;margin-top:7px">\u2022 '+t+'</span>').join('');d.append(q)}
@@ -2638,7 +2636,7 @@ addEventListener('gamepaddisconnected',()=>pcDev(PC?'kbm':'touch'));
 let pcX=0,pcY=0,pcMoved=-1e9,pcAimT=0,pcAX=0,pcAY=1,pcSwallow=false;
 addEventListener('pointermove',e=>{if(e.pointerType!='mouse')return;const x_=lx(e),y_=ly(e);if(Math.hypot(x_-pcX,y_-pcY)>3&&DEV!='kbm')pcDev('kbm');pcX=x_;pcY=y_;pcMoved=performance.now()},true);
 const pcMoving=()=>!!(joy&&joy.id=='kb');
-function pcAim(){const [cx,cy]=camera(),dx=pcX+cx-cv.clientWidth/2-p.x,dy=pcY+cy-cv.clientHeight/2-(p.y-20),m=Math.hypot(dx,dy);if(m<8)return;pcAX=dx/m;pcAY=dy/m;pcAimT=.3;face(p,pcAX,pcAY);p.dx=pcAX;p.dy=pcAY}
+function pcAim(){const [cx,cy]=camera(),dx=(pcX-cv.clientWidth/2)*fovZ()+cx-p.x,dy=(pcY-cv.clientHeight/2)*fovZ()+cy-(p.y-20),m=Math.hypot(dx,dy);if(m<8)return;pcAX=dx/m;pcAY=dy/m;pcAimT=.3;face(p,pcAX,pcAY);p.dx=pcAX;p.dy=pcAY}
 const pcUpdate=update;update=function(t){pcUpdate(t);if(pcAimT>0&&p&&!p.dead){pcAimT-=t;face(p,pcAX,pcAY);p.dx=pcAX;p.dy=pcAY}};
 const pcFighting=()=>run&&p&&!VN&&!cine&&mode!=5&&padLayer()===null;
 
@@ -2822,5 +2820,14 @@ function jukeScreen(back){const d=sub();jukeSet(null);
  JKT=setInterval(()=>{if(!cv.isConnected||!cv.offsetParent){clearInterval(JKT);if(JUKE)jukeSet(null);return}
   const g=cv.getContext('2d');g.clearRect(0,0,320,90);if(!MTR)return;const a=new Uint8Array(MTR.frequencyBinCount);MTR.getByteFrequencyData(a);
   for(let i=0;i<32;i++){const v=a[Math.floor(Math.pow(i/32,1.7)*a.length*.5)+1]/255,h=Math.max(2,v*v*82);g.fillStyle=i<8?'#ff8a2a':i<20?'#ffc83d':'#8fe0a0';g.fillRect(i*10+1,88-h,8,h)}},50)}
+// ================ enemy levels follow the run's progress, not your own level ================
+function enemyLv(){if(test||!(mode==0||mode==1||mode==2))return p.lv;
+ if(mode==1)return Math.max(1,wave);                        // Waves: the wave number
+ if(mode==2)return 1+((Math.max(1,wave)-1)>>1);             // Bosses: up every second boss
+ return 1+Math.floor((p.rt||0)/60)+2*(p.freed||0)}          // Survival: each minute, +2 per village freed
+function lvColor(l){const d=l-p.lv;return d>=3?'#ff5d6c':d>=1?'#ffb04a':d<0?'#8fe07a':'#fff'}
+</script>
+<script src="heartsap-extra.js"></script>
+<script>
 onresize=orient;orient();boot();menu('Choose your faction.');requestAnimationFrame(loop);
 </script></body></html>
