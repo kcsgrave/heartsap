@@ -1,5 +1,5 @@
-const C='heartsap-3e31f41e56';
-const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-512-m.png'];
+const C='heartsap-52dc69fa12';
+const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-512-m.png','music-ari.js','music-home.js','music-kabuto.js','music-kamakiri.js','music-king.js','music-sasori.js','music-yaga.js'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('heartsap-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 // saved copy first so it opens fast and offline; a new upload installs in the background and shows next launch
