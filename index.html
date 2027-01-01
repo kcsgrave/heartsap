@@ -5933,21 +5933,14 @@ const _hp=window.hpBar;window.hpBar=function(e){if(e.hp>0&&(e.boss||e.champ||e.k
 // fill the whole phone screen: the picture runs down behind the home bar, the buttons stay above it
 (()=>{const css=document.createElement('style');css.textContent=`
 :root{--sb:env(safe-area-inset-bottom,0px);padding-bottom:0!important}
-@media all and (display-mode:standalone){:root{height:100vh}}
+@media all and (display-mode:standalone) and (orientation:landscape){:root{height:100vh}}
+@media all and (display-mode:standalone) and (orientation:portrait){:root,body{background:#000!important}}
 #ted,#vn{bottom:var(--sb)!important}
 #atk,#hv,#sp,#dg,#bk,#hl,#js,#cc,#hud *:has(> #hult){margin-bottom:var(--sb)!important}
 #wrap #tbtn{bottom:max(40px,calc(16px + var(--sb)))!important}
 #keys{bottom:calc(8px + var(--sb))!important}
 #menu::after,#pick::after{content:'';display:block;height:var(--sb);grid-column:1/-1}`;document.head.appendChild(css);
 dispatchEvent(new Event('resize'))})();
-
-// iPhone home-screen app: if the page ends up under the clock strip, push it down below it
-(()=>{if(navigator.standalone!==true)return;const s=document.createElement('style');document.head.appendChild(s);
-const fit=()=>{if(scrollY)scrollTo(0,0);s.textContent='';if(innerHeight<innerWidth)return dispatchEvent(new Event('hsfit'));
-const H=Math.max(screen.height,screen.width),need=H>=852?59:H>=812?47:20,full=Math.max(innerHeight,document.documentElement.getBoundingClientRect().height)>=H-5;
-if(full&&$('wrap').getBoundingClientRect().top<need-1)s.textContent=':root{padding-top:'+need+'px!important}';};
-let t;const later=()=>{clearTimeout(t);t=setTimeout(()=>{const a=s.textContent;fit();if(a!==s.textContent)dispatchEvent(new Event('resize'))},250)};
-['resize','orientationchange','pageshow','scroll'].forEach(e=>addEventListener(e,later));document.addEventListener('visibilitychange',later);fit();dispatchEvent(new Event('resize'))})();
 
 // sideways main menu: even rows with room between them, nothing cut off at the bottom
 (()=>{const m='#wrap.land #menu',css=document.createElement('style');css.textContent=`
