@@ -2845,6 +2845,16 @@ function enemyLv(){if(test||!(mode==0||mode==1||mode==2))return p.lv;
  return 1+Math.floor((p.rt||0)/60)+2*(p.freed||0)}          // Survival: each minute, +2 per village freed
 function lvColor(l){const d=l-p.lv;return d>=3?'#ff5d6c':d>=1?'#ffb04a':d<0?'#8fe07a':'#fff'}
 </script>
+<script>(function(){try{var C=CanvasRenderingContext2D.prototype,H=HTMLCanvasElement.prototype,D=Document.prototype;
+var note=function(e){window.hsMem=(window.hsMem||0)+1;window.hsMemErr=String(e)};
+var gd=C.getImageData;C.getImageData=function(x,y,w,h){try{return gd.apply(this,arguments)}catch(e){note(e);var b=new ImageData(Math.max(1,Math.abs(w|0)),Math.max(1,Math.abs(h|0)));b.hsBlank=1;return b}};
+var pd=C.putImageData;C.putImageData=function(d){if(d&&d.hsBlank)return;try{return pd.apply(this,arguments)}catch(e){note(e)}};
+var di=C.drawImage;C.drawImage=function(){try{return di.apply(this,arguments)}catch(e){note(e)}};
+var spare=null,gc=H.getContext;H.getContext=function(t){var g=gc.apply(this,arguments);if(g||t!=='2d')return g;note('no picture memory');if(!spare){var c=D.createElement.call(document,'canvas');c.width=c.height=1;spare=gc.call(c,'2d')}return spare};
+// hand the picture memory back the moment the page is left, so reloading starts fresh
+if(window.WeakRef){var made=[],ce=D.createElement;D.createElement=function(t){var el=ce.apply(this,arguments);if(t==='canvas')made.push(new WeakRef(el));return el};
+addEventListener('pagehide',function(e){if(e.persisted)return;made.forEach(function(r){var c=r.deref();if(c)c.width=c.height=0})})}
+}catch(e){}})();</script>
 <script>window.hsErr='';addEventListener('error',function(e){if(e.message&&!window.HS_EXTRA&&!window.hsErr)window.hsErr=e.message+' @'+e.lineno});</script>
 <script>
 window.HSSTART=1;
@@ -6162,8 +6172,8 @@ ${p}>button.hsback{grid-column:1/-1}`;document.head.appendChild(css);
 </script>
 <script>(function(){var n=0;try{n=+sessionStorage.getItem('hsRetry')||0}catch(e){n=1}
 if(window.HS_EXTRA){try{sessionStorage.removeItem('hsRetry')}catch(e){}return}
-if(!n){try{sessionStorage.setItem('hsRetry','1');location.reload();return}catch(e){}}
-var d=document.createElement('div');d.textContent='Some art did not load: '+(window.hsErr||'unknown').slice(0,160);d.style.cssText='position:fixed;left:6px;top:6px;right:6px;z-index:999;font:11px monospace;color:#fff;background:#000a;padding:4px;pointer-events:none';document.body.appendChild(d)})();</script>
+if(n<2){try{sessionStorage.setItem('hsRetry',n+1);setTimeout(function(){location.reload()},600+n*1400);return}catch(e){}}
+var d=document.createElement('div');d.textContent='Your phone ran short of memory while loading. Close this tab all the way and open Heartsap again. ('+(window.hsErr||'unknown').slice(0,120)+')';d.style.cssText='position:fixed;left:6px;top:6px;right:6px;z-index:999;font:11px monospace;color:#fff;background:#000a;padding:4px;pointer-events:none';document.body.appendChild(d)})();</script>
 <script>
 // ================ the opening video, and its song in the music player ================
 // Plays when the game opens, then hands over to the title screen. Any tap, key or controller button skips it.
