@@ -802,7 +802,7 @@ function titleDraw(n){if(!TITLE)return;const w=tcv.clientWidth,h=tcv.clientHeigh
  g.imageSmoothingEnabled=true;titleBosses(g,w,h,t,E);if(ARIS.got&&ARIIMG.complete){const d=ariFrame(t),ay_=TREEAT.y+175*TREEAT.k,hop=E<0?0:Math.sin(Math.max(0,Math.min(1,(E-.22)/.42))*3.1416)*38;ariBough(g);ariSprite(g,d.f,w*.5,ay_-d.hop-hop,1.3,d.flip);g.font='bold 18px monospace';[0,1,2].forEach(i=>{const u=(t*.4+i/3)%1;g.globalAlpha=1-u;g.fillStyle=i%2?'#ffd36b':'#ff6b7a';g.fillText(i%2?'\u266b':'\u266a',w*.5+(i-1)*40+Math.sin(t*3+i)*6,ay_-70-u*46)});g.globalAlpha=1};[[1,.15,.535],[2,.85,.535],[0,.355,.585],[3,.645,.585]].forEach(([f,a,b])=>{const S=A[f],fr=S.f.idleD[(t*4+f)%S.f.idleD.length|0],[sx,sy,sw,sh,ax,ay]=fr;if(!S.img.complete)return;const k=(f==0||f==3?108:88)/S.f.idleD[0][3];g.fillStyle='#0007';g.beginPath();g.ellipse(w*a,h*b,32,8,0,0,7);g.fill();const hop=E<0?0:Math.sin(Math.max(0,Math.min(1,(E-.1-a*.25)/.42))*3.1416)*38;const z0=S.f.idleD[0];g.drawImage(look(f),sx,sy,sw,sh,w*a-(ax+z0[2]/2-z0[4])*k,h*b-ay*k-hop,sw*k,sh*k)});
  g.textAlign='center';let y=h*.14+Math.sin(t*1.6)*3;const lw=Math.min(w*.96,460,h*.95),lh=lw*(LOGO.naturalHeight/LOGO.naturalWidth||.34);y=Math.max(y,lh/2+4);if(LOGO.naturalWidth){g.save();g.shadowColor='#000a';g.shadowBlur=18;g.imageSmoothingEnabled=true;const z=E<0?1:1+Math.sin(Math.min(E/.45,1)*3.1416)*.16;g.drawImage(LOGO,(w-lw*z)/2,y-lh*z/2,lw*z,lh*z);g.restore()}
  if(!$('tbtn').children.length&&E<.3){g.save();if(E>=0){const z=1+E*2;g.translate(w/2,h*.86);g.scale(z,z);g.translate(-w/2,-h*.86)}g.globalAlpha=E<0?.85+.15*Math.sin(t*4):1-E/.3;g.font='700 '+Math.round(Math.max(24,Math.min(34,w*.075)))+'px "Pixelify Sans",monospace';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#0b140e';g.fillStyle='#ffe08a';g.strokeText(pcStart(),w/2,h*.86);g.fillText(pcStart(),w/2,h*.86);g.restore();g.globalAlpha=1}
- g.textAlign='right';g.font='13px "Pixelify Sans",monospace';g.fillStyle='#fff4d6b0';g.fillText('Version '+GAMEVER,w-10,h-7);g.textAlign='center';
+ g.textAlign='right';g.font='bold 19px "Crimson Text",Georgia,serif';g.lineJoin='round';g.lineWidth=4;g.strokeStyle='#120a04';g.strokeText('Version '+GAMEVER,w-18,h-14);g.fillStyle='#ffe9a3';g.fillText('Version '+GAMEVER,w-18,h-14);g.textAlign='center';
  if(E>=0&&E<1.5){g.setTransform(dp,0,0,dp,0,0);tapBurst(g,w,h,E,y,lh)}
  requestAnimationFrame(titleDraw)}
 function showTitle(){clearTimeout(tapTimer);TAP=0;TITLE=true;run=false;$('pick').style.display='none';$('title').style.display='block';$('tbtn').innerHTML='';requestAnimationFrame(titleDraw)}
@@ -4374,7 +4374,8 @@ function paint(w,h,d){const R=rn(),[c,g]=mk(w,h,d),G=geo(w,h);
   [[-22,-8,.72],[19,-4,.84],[0,5,1]].forEach(([u,v,z])=>{const W_=art.width*s*z,H_=art.height*s*z,x=w*a+u,y=h*b+v;g.save();g.translate(x,y-2);g.scale(1,.3);glow(g,0,0,W_*.6,'rgba(0,0,0,.6)');g.restore();
    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(art,x-W_/2,y-H_,W_,H_);g.restore();g.save();g.globalCompositeOperation='lighter';glow(g,x,y-H_*.28,W_*.5,'rgba(255,170,60,.2)');g.restore();if(z==1)houses.push([x+W_*.22,y-H_*.92])})});
  [['#d9483b',.075,.615],['#e8a93a',.135,.63],['#b061e0',.9,.62]].forEach(([col,a,b])=>{const art=MP.art('shroom'+col,()=>MP.shroomArt(col));g.drawImage(art,w*a-art.width/2,h*b-art.height)});
- MP.tree(g,'forest',w*-.075,h*.54);MP.tree(g,'dusk',w*1.075,h*.536);
+ // these two are only scenery for this picture: take them back off the game's list of things that cover fighters
+ const nT=TALL.length,nC=typeof CROWN!='undefined'?CROWN.length:0; MP.tree(g,'forest',w*-.075,h*.54);MP.tree(g,'dusk',w*1.075,h*.536);TALL.length=nT;if(typeof CROWN!='undefined')CROWN.length=nC;
  // lantern posts along the road
  const lamps=[[.3,.6],[.7,.585]].map(([a,b])=>{const x=w*a,y=h*b;g.strokeStyle='#1d120a';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x,y-42);g.lineTo(x+(a<.5?11:-11),y-42);g.stroke();g.strokeStyle='#6b4a2a';g.lineWidth=1.5;g.beginPath();g.moveTo(x-1,y);g.lineTo(x-1,y-42);g.stroke();return[x+(a<.5?11:-11),y-34]});
  q=g.createLinearGradient(0,h*.6,0,h*.8);q.addColorStop(0,'rgba(8,16,11,0)');q.addColorStop(1,'rgba(8,16,11,.9)');g.fillStyle=q;g.fillRect(0,h*.6,w,h*.4);
@@ -5935,10 +5936,46 @@ const _hp=window.hpBar;window.hpBar=function(e){if(e.hp>0&&(e.boss||e.champ||e.k
 @media all and (display-mode:standalone){:root{height:100vh}}
 #ted,#vn{bottom:var(--sb)!important}
 #atk,#hv,#sp,#dg,#bk,#hl,#js,#cc,#hud *:has(> #hult){margin-bottom:var(--sb)!important}
-#wrap #tbtn{bottom:calc(16px + var(--sb))!important}
+#wrap #tbtn{bottom:max(40px,calc(16px + var(--sb)))!important}
 #keys{bottom:calc(8px + var(--sb))!important}
 #menu::after,#pick::after{content:'';display:block;height:var(--sb);grid-column:1/-1}`;document.head.appendChild(css);
 dispatchEvent(new Event('resize'))})();
+
+// iPhone home-screen app: if the page ends up under the clock strip, push it down below it
+(()=>{if(navigator.standalone!==true)return;const s=document.createElement('style');document.head.appendChild(s);
+const fit=()=>{if(scrollY)scrollTo(0,0);s.textContent='';if(innerHeight<innerWidth)return dispatchEvent(new Event('hsfit'));
+const H=Math.max(screen.height,screen.width),need=H>=852?59:H>=812?47:20,full=Math.max(innerHeight,document.documentElement.getBoundingClientRect().height)>=H-5;
+if(full&&$('wrap').getBoundingClientRect().top<need-1)s.textContent=':root{padding-top:'+need+'px!important}';};
+let t;const later=()=>{clearTimeout(t);t=setTimeout(()=>{const a=s.textContent;fit();if(a!==s.textContent)dispatchEvent(new Event('resize'))},250)};
+['resize','orientationchange','pageshow','scroll'].forEach(e=>addEventListener(e,later));document.addEventListener('visibilitychange',later);fit();dispatchEvent(new Event('resize'))})();
+
+// sideways main menu: even rows with room between them, nothing cut off at the bottom
+(()=>{const m='#wrap.land #menu',css=document.createElement('style');css.textContent=`
+${m}[style*="block"]{gap:8px 16px!important;padding:8px max(14px,env(safe-area-inset-right,0px),calc(50% - 420px)) 8px max(14px,env(safe-area-inset-left,0px),calc(50% - 420px))!important;align-content:safe center!important}
+${m}::after{display:none!important}
+${m}>.row{margin:0!important;gap:8px!important;align-items:stretch}
+${m}>.row button,${m} button.play,${m} #arislot,${m} #trb{box-sizing:border-box!important;height:36px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1!important;margin:0!important}
+${m} button.play{height:42px!important}
+${m} #arislot{height:38px!important}
+${m} #arislot canvas{height:28px!important;width:28px!important}
+${m} .grid{row-gap:8px!important;column-gap:8px!important;margin:0!important}
+${m} .grid button{box-sizing:border-box!important;height:44px!important;min-height:0!important}
+${m} img.logo{height:84px!important}
+${m}>p.sub{grid-row:3!important;align-self:start!important;margin:4px 0 0!important}
+${m} #trb{align-self:end!important;width:240px!important}
+${m}>.info{grid-row:4/span 2!important;align-self:center!important;margin:0!important;padding:9px 14px!important;width:auto!important}
+${m} button.acct{grid-row:6/span 2!important;align-self:end!important;height:66px!important;min-height:0!important;overflow:hidden}
+${m} button.acct canvas,${m} button.acct img{max-height:44px;max-width:44px}`;document.head.appendChild(css)})();
+// sideways: the other menus use two columns, so they are not one long list
+(()=>{const p='#wrap.land #pick[style*="block"]',css=document.createElement('style');css.textContent=`
+${p}{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px!important;row-gap:8px!important;align-content:safe center;justify-content:center;grid-auto-rows:max-content}
+${p}>*{grid-column:1/-1;margin-top:0!important;margin-bottom:0!important}
+${p}>div{width:100%!important;max-width:none!important;box-sizing:border-box;justify-self:stretch}
+${p}>button{grid-column:auto;height:100%;box-sizing:border-box}
+${p}>button.hsback{grid-column:1/-1}`;document.head.appendChild(css);
+ // Back and Close keep the whole width
+ const d=document.getElementById('pick'),mark=()=>{for(const b of d.children)if(b.tagName=='BUTTON'&&/^(back|close|done)\b/i.test(b.textContent.trim()))b.classList.add('hsback')};
+ new MutationObserver(mark).observe(d,{childList:true})})();
 
 ;window.HS_EXTRA=1;
 
