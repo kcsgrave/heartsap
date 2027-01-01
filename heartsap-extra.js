@@ -2526,6 +2526,32 @@ s.textContent+='#wrap.land #menu #trb{grid-column:1!important;grid-row:3!importa
  +'#wrap.land #menu #arislot{min-height:40px!important;height:auto!important;line-height:1.1}';
 document.head.appendChild(s)})();
 
+// 1.4: developer menu, unlock everything, and its opposite
+(()=>{
+const BAK='hsAllBak',keys=()=>SAVEKEYS.filter(k=>k!=BAK);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const flush=()=>{save();saveRec();saveX();ariSave();chtSave();try{localStorage.setItem('hsAccount',JSON.stringify(hsAcc()))}catch(e){}};
+function unlockAll(){
+ if(!get(BAK)){flush();const b={};keys().forEach(k=>b[k]=get(k));try{localStorage.setItem(BAK,JSON.stringify(b))}catch(e){return}}
+ ARIS.got=1;ARIS.story=3;ARIS.taught=1;CHT.all=1;story.fill(8);
+ ACH.forEach(a=>REC.got[a[0]]=1);REC.metK=1;REC.metS=1;X.secret=1;
+ devUnlockAll();flush();devMenu()}
+function lockAll(){const raw=get(BAK);if(!raw)return;const b=JSON.parse(raw);
+ keys().forEach(k=>{b[k]==null?localStorage.removeItem(k):localStorage.setItem(k,b[k])});localStorage.removeItem(BAK);location.reload()}
+const _dm=devMenu;devMenu=function(){_dm();const d=$('pick'),had=!!get(BAK),first=d.querySelector('h3.dvh')||d.querySelector('button');
+ const h=document.createElement('h3');h.className='dvh';h.textContent='Everything';h.style.setProperty('--c','#2f7fd0');d.insertBefore(h,first);
+ const add=(label,c,fn)=>{const b=btn(d,label,c,fn);b.classList.add('dv');b.style.setProperty('--c',c);d.insertBefore(b,first);return b};
+ add('<b>Unlock everything</b>Fighters, skins, stories, rewards and cheats','#2f7fd0',unlockAll);
+ const l=add('<b>Lock everything again</b>'+(had?'Puts your own progress back':'Nothing to undo yet'),'#2f7fd0',lockAll);if(!had)l.style.opacity=.6};
+})();
+
+// 1.4: level up cards coloured by type: red attack, blue defence, green utility
+(()=>{const C=['#e5484d','#3f86e0','#35ad55'],s=document.createElement('style');
+s.textContent=`#pick button.perk.t{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 90%,#fff),color-mix(in srgb,var(--c) 48%,#000))!important;border-color:color-mix(in srgb,var(--c) 55%,#fff)!important;color:#fff!important}
+#pick button.perk.t em{color:#fff;font-weight:700}#pick button.perk.t b{color:#fff6cf}#pick button.perk.t small{color:#fff}#pick button.perk.t svg{fill:color-mix(in srgb,var(--c) 45%,#fff)}`;
+document.head.appendChild(s);
+const _lp=levelPick;levelPick=function(){_lp();$('pick').querySelectorAll('button.perk').forEach((b,i)=>{b.classList.add('t');b.style.setProperty('--c',C[i])})}})();
+
 // ================ 1.4: the opening story, painted to match the new art ================
 (()=>{
 const W=390,H=300;
