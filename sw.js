@@ -1,4 +1,4 @@
-const C='heartsap-4ae4a034a5';
+const C='heartsap-0a25e7cfd3';
 const FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-512-m.png','music-ari.js','music-home.js','music-intro.js','music-kabuto.js','music-kamakiri.js','music-king.js','music-sasori.js','music-select.js','music-yaga.js','heartsap-retro.html','intro-video.js'];
 addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('heartsap-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim())));

@@ -793,7 +793,7 @@ function tapBurst(g,w,h,e,ly,lh){const dy=ly-lh*.28,ease=v=>1-Math.pow(1-v,3);g.
  for(let i=0;i<3;i++){const v=(e-i*.13)/.8;if(v>0&&v<1){g.strokeStyle='rgba(255,215,110,'+(1-v)+')';g.lineWidth=10*(1-v)+1;g.beginPath();g.arc(w/2,dy,ease(v)*Math.max(w,h)*.8,0,7);g.stroke()}}
  const u=Math.min(w,h);tapBits.forEach(q=>{if(e>q.l)return;g.globalAlpha=1-e/q.l;g.fillStyle=q.c;g.fillRect(w/2+q.vx*u*ease(Math.min(e/q.l,1)),(q.top?dy:h*.85)+q.vy*u*ease(Math.min(e/q.l,1))+e*e*u*.22,q.s,q.s)});
  g.globalAlpha=1;if(e<.22){g.fillStyle='rgba(255,236,180,'+.8*(1-e/.22)+')';g.fillRect(0,0,w,h)}g.restore()}
-function titleDraw(n){if(!TITLE)return;const w=tcv.clientWidth,h=tcv.clientHeight,dp=devicePixelRatio||1,g=tx2;if(tcv.width!=Math.round(w*dp)){tcv.width=Math.round(w*dp);tcv.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);
+function titleDraw(n){if(!TITLE)return;const w=tcv.clientWidth,h=tcv.clientHeight,dp=devicePixelRatio||1,g=tx2;if(tcv.width!=Math.round(w*dp)||tcv.height!=Math.round(h*dp)){tcv.width=Math.round(w*dp);tcv.height=Math.round(h*dp)}g.setTransform(dp,0,0,dp,0,0);
  const E=TAP?Math.max(0,(performance.now()-TAP)/1000):-1;if(E>=0&&E<.4&&opt.shake){const k=(1-E/.4)*9;g.translate(R(-k,k),R(-k,k))}
  const t=n/1000,sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#0a150e');sky.addColorStop(.55,'#306b46');sky.addColorStop(.75,'#8a7a32');sky.addColorStop(1,'#0f2015');drawLand(g,w,h);
  
@@ -5928,6 +5928,17 @@ const _hp=window.hpBar;window.hpBar=function(e){if(e.hp>0&&(e.boss||e.champ||e.k
   const w=e.king?170:e.sas?128:104;BARS.push({x0:e.x-w/2-18,x1:e.x+w/2+4,y0:Y-24,y1:Y+32})}
  return _hp.apply(this,arguments)};
 })();
+
+// fill the whole phone screen: the picture runs down behind the home bar, the buttons stay above it
+(()=>{const css=document.createElement('style');css.textContent=`
+:root{--sb:env(safe-area-inset-bottom,0px);padding-bottom:0!important}
+@media all and (display-mode:standalone){:root{height:100vh}}
+#ted,#vn{bottom:var(--sb)!important}
+#atk,#hv,#sp,#dg,#bk,#hl,#js,#cc,#hud *:has(> #hult){margin-bottom:var(--sb)!important}
+#wrap #tbtn{bottom:calc(16px + var(--sb))!important}
+#keys{bottom:calc(8px + var(--sb))!important}
+#menu::after,#pick::after{content:'';display:block;height:var(--sb);grid-column:1/-1}`;document.head.appendChild(css);
+dispatchEvent(new Event('resize'))})();
 
 ;window.HS_EXTRA=1;
 
